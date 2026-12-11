@@ -1,0 +1,19 @@
+# Dependencies & Build Artifacts
+node_modules/
+dist/
+src-tauri/target/
+
+# Design Prototype (kept locally, excluded from GitHub)
+prototype/
+
+# Logs & Temp Files
+*.log
+*.tmp
+*.bak
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
