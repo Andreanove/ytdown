@@ -93,18 +93,18 @@ export const DownloadTab: React.FC<DownloadTabProps> = ({
   const validUrl = isValidYoutubeUrl(url);
   const clipDuration = Math.max(1, Math.round(clipEndSec - clipStartSec));
   const summaryText = `${selectedCategory?.name || "Default"} · ${format.toUpperCase()} ${quality}${
-    clipEnabled ? ` · ${clipDuration} dtk` : ""
+    clipEnabled ? ` · ${clipDuration} sec` : ""
   }`;
 
   const previewTitle = metadataLoading
-    ? "Mengambil info video..."
+    ? "Fetching video info..."
     : metadata
       ? metadata.title
       : url.trim()
         ? validUrl
-          ? "Siap diunduh"
-          : "Link belum dikenali"
-        : "Tempel link YouTube untuk mulai";
+          ? "Ready to download"
+          : "Unrecognized link"
+        : "Paste a YouTube link to begin";
 
   const previewSub = metadataError
     ? metadataError
@@ -112,20 +112,20 @@ export const DownloadTab: React.FC<DownloadTabProps> = ({
       ? `${metadata.channel}${metadata.duration_sec ? ` · ${formatTime(metadata.duration_sec)}` : ""}`
       : url.trim()
         ? validUrl
-          ? "Klik Download kapan saja atau tunggu metadata"
-          : "Gunakan link youtube.com/watch, youtu.be, atau shorts"
-        : "Ctrl+Shift+D otomatis membaca clipboard saat jendela dibuka";
+          ? "Click Download anytime or wait for metadata"
+          : "Use a youtube.com/watch, youtu.be, or shorts link"
+        : "Ctrl+Shift+D automatically reads clipboard on open";
 
   const pctValue = progress?.percent ?? 0;
   const statusLine = (() => {
     const label =
       progress?.phase === "moving"
-        ? `Menyimpan ke ${selectedCategory?.name || "folder"}`
+        ? `Saving to ${selectedCategory?.name || "folder"}`
         : progress?.phase === "processing"
-          ? progress.message || "Memotong & memproses"
+          ? progress.message || "Trimming & processing"
           : clipEnabled
-            ? "Mengunduh segmen"
-            : "Mengunduh";
+            ? "Downloading segment"
+            : "Downloading";
     const parts = [label];
     if (progress?.percent !== null && progress?.percent !== undefined) {
       parts.push(`${Math.round(progress.percent)}%`);
@@ -144,21 +144,21 @@ export const DownloadTab: React.FC<DownloadTabProps> = ({
             <input
               type="url"
               className="text-input"
-              placeholder="Tempel link YouTube..."
+              placeholder="Paste YouTube link..."
               value={url}
               onChange={(e) => onUrlChange(e.target.value)}
               autoComplete="off"
               spellCheck={false}
             />
             <button className="inline-text-btn" type="button" onClick={onPasteClipboard}>
-              Tempel
+              Paste
             </button>
             {url && (
               <button
                 className="inline-clear-btn"
                 type="button"
-                title="Bersihkan URL"
-                aria-label="Bersihkan URL"
+                title="Clear URL"
+                aria-label="Clear URL"
                 onClick={() => onUrlChange("")}
               >
                 <X size={14} strokeWidth={1.8} />
@@ -199,7 +199,7 @@ export const DownloadTab: React.FC<DownloadTabProps> = ({
           <div className="field-group">
             <div className="field-head">
               <label className="field-label" htmlFor="filenameInput">
-                Nama file
+                Filename
               </label>
               <span
                 className="dest-path"
@@ -213,7 +213,7 @@ export const DownloadTab: React.FC<DownloadTabProps> = ({
                 id="filenameInput"
                 type="text"
                 className="text-input filename-input"
-                placeholder="Nama file sebelum didownload..."
+                placeholder="Filename before download..."
                 value={filename}
                 onChange={(e) => onFilenameChange(e.target.value)}
                 spellCheck={false}
@@ -224,9 +224,9 @@ export const DownloadTab: React.FC<DownloadTabProps> = ({
 
           <div className="field-group">
             <div className="field-head">
-              <span className="field-label">Kategori</span>
+              <span className="field-label">Category</span>
             </div>
-            <div className="category-row" role="radiogroup" aria-label="Pilih Kategori">
+            <div className="category-row" role="radiogroup" aria-label="Choose Category">
               {settings.categories.map((cat) => {
                 const active = cat.id === selectedCategory?.id;
                 return (
@@ -246,8 +246,8 @@ export const DownloadTab: React.FC<DownloadTabProps> = ({
               <button
                 type="button"
                 className="cat-add-btn"
-                title="Tambah kategori baru"
-                aria-label="Tambah kategori baru"
+                title="Add new category"
+                aria-label="Add new category"
                 onClick={onOpenNewCategory}
               >
                 +
@@ -256,10 +256,10 @@ export const DownloadTab: React.FC<DownloadTabProps> = ({
           </div>
         </div>
 
-        {/* Zone 3: Format, Quality & Potong */}
+        {/* Zone 3: Format, Quality & Trim */}
         <div className="zone">
           <div className="options-row">
-            <div className="segmented" role="radiogroup" aria-label="Format Output">
+            <div className="segmented" role="radiogroup" aria-label="Output Format">
               {(["mp4", "mp3", "wav"] as OutputFormat[]).map((fmt) => (
                 <button
                   key={fmt}
@@ -274,7 +274,7 @@ export const DownloadTab: React.FC<DownloadTabProps> = ({
 
             <select
               className="select-input quality-select"
-              aria-label="Kualitas"
+              aria-label="Quality"
               value={quality}
               onChange={(e) => onQualityChange(e.target.value)}
             >
@@ -293,7 +293,7 @@ export const DownloadTab: React.FC<DownloadTabProps> = ({
               onClick={onToggleClip}
             >
               <Scissors size={14} strokeWidth={1.7} />
-              <span>Potong</span>
+              <span>Trim</span>
             </button>
           </div>
 
@@ -331,7 +331,7 @@ export const DownloadTab: React.FC<DownloadTabProps> = ({
             <div className="progress-line">
               <span className="progress-status">{statusLine}</span>
               <button type="button" className="quiet-btn" onClick={onCancelDownload}>
-                Batal
+                Cancel
               </button>
             </div>
             <div className="progress-track">
@@ -347,7 +347,7 @@ export const DownloadTab: React.FC<DownloadTabProps> = ({
                 <Check size={15} strokeWidth={2.2} />
               </span>
               <span className="done-text">
-                Tersimpan di {selectedCategory?.name} — {lastSavedItem.filename}.{lastSavedItem.format}
+                Saved to {selectedCategory?.name} — {lastSavedItem.filename}.{lastSavedItem.format}
               </span>
             </div>
             <div className="done-actions">
@@ -356,17 +356,17 @@ export const DownloadTab: React.FC<DownloadTabProps> = ({
                 className="quiet-btn"
                 onClick={() => onOpenFile(lastSavedItem.file_path)}
               >
-                Putar
+                Play
               </button>
               <button
                 type="button"
                 className="quiet-btn"
                 onClick={() => onRevealFolder(lastSavedItem.file_path)}
               >
-                Buka Folder
+                Open Folder
               </button>
               <button type="button" className="quiet-btn is-strong" onClick={onResetDone}>
-                Selesai
+                Done
               </button>
             </div>
           </div>

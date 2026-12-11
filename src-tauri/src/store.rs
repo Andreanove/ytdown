@@ -13,8 +13,8 @@ pub fn app_data_dir(app: &AppHandle) -> Result<PathBuf, String> {
     let dir = app
         .path()
         .app_data_dir()
-        .map_err(|e| format!("Gagal membaca app_data_dir: {e}"))?;
-    fs::create_dir_all(&dir).map_err(|e| format!("Gagal membuat app_data_dir: {e}"))?;
+        .map_err(|e| format!("Failed to read app_data_dir: {e}"))?;
+    fs::create_dir_all(&dir).map_err(|e| format!("Failed to create app_data_dir: {e}"))?;
     Ok(dir)
 }
 
@@ -43,15 +43,15 @@ pub fn default_categories() -> Vec<Category> {
             custom_folder: None,
         },
         Category {
-            id: "referensi".to_string(),
-            name: "Referensi".to_string(),
+            id: "reference".to_string(),
+            name: "Reference".to_string(),
             default_format: OutputFormat::Mp4,
             default_quality: "1080p".to_string(),
             custom_folder: None,
         },
         Category {
-            id: "musik".to_string(),
-            name: "Musik".to_string(),
+            id: "music".to_string(),
+            name: "Music".to_string(),
             default_format: OutputFormat::Mp3,
             default_quality: "320kbps".to_string(),
             custom_folder: None,
@@ -80,16 +80,16 @@ impl Default for AppSettings {
 
 pub fn write_json_atomic<T: Serialize>(path: &Path, value: &T) -> Result<(), String> {
     if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent).map_err(|e| format!("Gagal membuat folder {}: {e}", parent.display()))?;
+        fs::create_dir_all(parent).map_err(|e| format!("Failed to create folder {}: {e}", parent.display()))?;
     }
     let tmp = path.with_extension("json.tmp");
     let data = serde_json::to_vec_pretty(value)
-        .map_err(|e| format!("Gagal serialisasi JSON: {e}"))?;
-    fs::write(&tmp, data).map_err(|e| format!("Gagal menulis {}: {e}", tmp.display()))?;
+        .map_err(|e| format!("Failed to serialize JSON: {e}"))?;
+    fs::write(&tmp, data).map_err(|e| format!("Failed to write {}: {e}", tmp.display()))?;
     if path.exists() {
         let _ = fs::remove_file(path);
     }
-    fs::rename(&tmp, path).map_err(|e| format!("Gagal menyimpan {}: {e}", path.display()))?;
+    fs::rename(&tmp, path).map_err(|e| format!("Failed to save {}: {e}", path.display()))?;
     Ok(())
 }
 
@@ -97,8 +97,8 @@ pub fn read_json_or_default<T: DeserializeOwned + Default>(path: &Path) -> Resul
     if !path.exists() {
         return Ok(T::default());
     }
-    let raw = fs::read_to_string(path).map_err(|e| format!("Gagal membaca {}: {e}", path.display()))?;
-    serde_json::from_str::<T>(&raw).map_err(|e| format!("Format JSON tidak valid di {}: {e}", path.display()))
+    let raw = fs::read_to_string(path).map_err(|e| format!("Failed to read {}: {e}", path.display()))?;
+    serde_json::from_str::<T>(&raw).map_err(|e| format!("Invalid JSON format in {}: {e}", path.display()))
 }
 
 pub fn load_settings(app: &AppHandle) -> Result<AppSettings, String> {
@@ -209,13 +209,13 @@ pub fn category_folder(settings: &AppSettings, category: &Category) -> PathBuf {
 pub fn move_file_safely(src: &Path, dst: &Path) -> Result<(), String> {
     if let Some(parent) = dst.parent() {
         fs::create_dir_all(parent)
-            .map_err(|e| format!("Gagal membuat folder tujuan {}: {e}", parent.display()))?;
+            .map_err(|e| format!("Failed to create destination folder {}: {e}", parent.display()))?;
     }
     match fs::rename(src, dst) {
         Ok(()) => Ok(()),
         Err(_) => {
-            fs::copy(src, dst).map_err(|e| format!("Gagal menyalin file ke tujuan: {e}"))?;
-            fs::remove_file(src).map_err(|e| format!("Gagal menghapus file sumber setelah salin: {e}"))?;
+            fs::copy(src, dst).map_err(|e| format!("Failed to copy file to destination: {e}"))?;
+            fs::remove_file(src).map_err(|e| format!("Failed to remove source file after copy: {e}"))?;
             Ok(())
         }
     }

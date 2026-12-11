@@ -8,6 +8,8 @@ A lightweight, fast-opening Windows desktop YouTube downloader built with **Taur
 ![Frontend](https://img.shields.io/badge/React-TypeScript-3178c6?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-30d158?style=flat-square)
 
+**Website & Direct Download:** [andreanove.github.io/ytdown](https://andreanove.github.io/ytdown/) *(Windows 10/11)*
+
 <p align="center">
   <img src="docs/images/hero-download.png" alt="YTDown Main Download Window" width="760" />
 </p>
@@ -28,14 +30,14 @@ A lightweight, fast-opening Windows desktop YouTube downloader built with **Taur
 
 - **Instant & Lightweight**: Uses Windows WebView2 instead of bundling Chromium (~15.7 MB binary, low memory footprint, instant wake-up).
 - **System Tray + Passive-Smart Clipboard**: Lives quietly in the Windows System Tray without stealing focus whenever you copy a link. Press `Ctrl+Shift+D` (or click the tray icon) to open the window and automatically fill any YouTube URL currently on your clipboard.
-- **1-Screen Category Smart Presets**: Pick a category (`Meme`, `Referensi`, `Musik`, `SFX`, or your own custom categories) and YTDown automatically applies that category's preferred format and quality — while still letting you override anything before downloading.
+- **1-Screen Category Smart Presets**: Pick a category (`Meme`, `Reference`, `Music`, `SFX`, or your own custom categories) and YTDown automatically applies that category's preferred format and quality — while still letting you override anything before downloading.
 - **Editable Filename Before Download**: Pre-filled from a sanitized video title and editable directly before starting the download. Never appends unwanted clip timestamps to your filenames, and safely resolves collisions (`file (2).mp4`) instead of overwriting existing files.
-- **Frame-Accurate Time-Range Clipping**: Toggle **Potong** to download only a specific segment (e.g., a 5-second meme clip from a 2-hour video) using `yt-dlp --download-sections` + `--force-keyframes-at-cuts` for MP4, controlled via `MM:SS` inputs or a dual-thumb range slider.
+- **Frame-Accurate Time-Range Clipping**: Toggle **Trim** to download only a specific segment (e.g., a 5-second meme clip from a 2-hour video) using `yt-dlp --download-sections` + `--force-keyframes-at-cuts` for MP4, controlled via `MM:SS` inputs or a dual-thumb range slider.
 - **Editor-Ready MP4 Priority**: Prioritizes **H.264 + AAC** for `MP4` up to `1080p` so downloads play and import cleanly across Windows Media Player, Discord, Premiere Pro, CapCut, and DaVinci Resolve (falling back to native VP9/AV1 for `1440p` / `4K`). Also supports `MP3` (`320` / `192` / `128 kbps`) and lossless `WAV`.
 - **Single-Video Safety**: Always passes `--no-playlist` so links containing `&list=...` will not accidentally download an entire playlist.
 - **Auto-Managed Engines**: Automatically downloads official `yt-dlp.exe` and `ffmpeg.exe` binaries on first run into `%APPDATA%\com.ytdown.app\bin\` with hidden console windows (`CREATE_NO_WINDOW`), plus non-blocking daily update checks and 1-click `yt-dlp` updates in Settings.
 - **In-App Library & 1-Click Category Move**: Filter by category, search downloaded files, play files directly, reveal & highlight files in Windows Explorer (`explorer /select`), or move a file to another category in one click (automatically moving the file on disk, including across drives).
-- **Silent Windows Auto-Start**: Optional per-user startup toggle (*Mulai otomatis di Tray*) in Settings that launches YTDown hidden in the System Tray (`--minimized`) when Windows boots.
+- **Silent Windows Auto-Start**: Optional per-user startup toggle (*Start automatically in Tray*) in Settings that launches YTDown hidden in the System Tray (`--minimized`) when Windows boots.
 
 ---
 
@@ -55,7 +57,7 @@ A lightweight, fast-opening Windows desktop YouTube downloader built with **Taur
 1. Download the latest Windows installer (`YTDown_0.1.0_x64-setup.exe`) or portable binary (`ytdown.exe`) from the [GitHub Releases](https://github.com/Andreanove/ytdown/releases) page.
 2. Run the installer and launch **YTDown**.
 3. On first launch, YTDown will automatically download `yt-dlp.exe` and `ffmpeg.exe` into `%APPDATA%\com.ytdown.app\bin\` so no manual PATH setup is required.
-4. *(Optional)* Open **Settings** (gear icon) and turn on **Mulai otomatis di Tray** so `Ctrl+Shift+D` stays ready after every Windows restart.
+4. *(Optional)* Open **Settings** (gear icon) and turn on **Start automatically in Tray** so `Ctrl+Shift+D` stays ready after every Windows restart.
 
 > **Note:** Default downloads are saved under your Windows `Videos\YTDown\<Category>\` folder. You can change the root folder or assign a custom folder per category inside **Settings**.
 

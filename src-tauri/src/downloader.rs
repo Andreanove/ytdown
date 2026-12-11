@@ -230,7 +230,7 @@ pub fn parse_progress_line(line: &str, clip_duration: Option<f64>) -> Option<Dow
                 percent: pct,
                 speed: None,
                 eta: None,
-                message: Some("Memotong & memproses...".to_string()),
+                message: Some("Trimming & processing...".to_string()),
             });
         }
     }
@@ -241,7 +241,7 @@ pub fn parse_progress_line(line: &str, clip_duration: Option<f64>) -> Option<Dow
             percent: Some(96.0),
             speed: None,
             eta: None,
-            message: Some("Menggabungkan audio & video...".to_string()),
+            message: Some("Merging audio & video...".to_string()),
         });
     }
 
@@ -250,7 +250,7 @@ pub fn parse_progress_line(line: &str, clip_duration: Option<f64>) -> Option<Dow
 
 fn find_staged_output(staging_dir: &Path, preferred_ext: &str) -> Result<PathBuf, String> {
     let entries = fs::read_dir(staging_dir)
-        .map_err(|e| format!("Gagal membaca folder sementara: {e}"))?;
+        .map_err(|e| format!("Failed to read temporary folder: {e}"))?;
 
     let mut fallback: Option<PathBuf> = None;
     for entry in entries.flatten() {
@@ -276,7 +276,7 @@ fn find_staged_output(staging_dir: &Path, preferred_ext: &str) -> Result<PathBuf
         }
     }
 
-    fallback.ok_or_else(|| "File hasil unduhan tidak ditemukan setelah selesai.".to_string())
+    fallback.ok_or_else(|| "Downloaded file was not found after completion.".to_string())
 }
 
 #[tauri::command]
@@ -286,11 +286,11 @@ pub async fn fetch_metadata(
     url: String,
 ) -> Result<VideoMetadata, String> {
     if !is_valid_youtube_url(&url) {
-        return Err("URL harus berupa link video YouTube yang valid.".to_string());
+        return Err("URL must be a valid YouTube video link.".to_string());
     }
 
     let ytdlp = resolve_ytdlp_path(&app)
-        .ok_or_else(|| "yt-dlp.exe belum tersedia. Jalankan setup engine dulu.".to_string())?;
+        .ok_or_else(|| "yt-dlp.exe is not installed yet. Run engine setup first.".to_string())?;
 
     // Cancel any previous metadata fetch
     {
@@ -314,7 +314,7 @@ pub async fn fetch_metadata(
 
     let child = cmd
         .spawn()
-        .map_err(|e| format!("Gagal menjalankan yt-dlp: {e}"))?;
+        .map_err(|e| format!("Failed to start yt-dlp: {e}"))?;
 
     if let Some(pid) = child.id() {
         *manager.active_metadata_pid.lock().await = Some(pid);
@@ -323,7 +323,7 @@ pub async fn fetch_metadata(
     let output = child
         .wait_with_output()
         .await
-        .map_err(|e| format!("Gagal menunggu metadata: {e}"))?;
+        .map_err(|e| format!("Failed waiting for metadata: {e}"))?;
 
     *manager.active_metadata_pid.lock().await = None;
 
@@ -332,12 +332,12 @@ pub async fn fetch_metadata(
         let msg = stderr
             .lines()
             .rfind(|l| !l.trim().is_empty())
-            .unwrap_or("Gagal mengambil info video dari YouTube.");
+            .unwrap_or("Failed to fetch video info from YouTube.");
         return Err(msg.to_string());
     }
 
     let json: serde_json::Value = serde_json::from_slice(&output.stdout)
-        .map_err(|e| format!("Gagal membaca JSON metadata: {e}"))?;
+        .map_err(|e| format!("Failed to parse metadata JSON: {e}"))?;
 
     let id = json
         .get("id")
@@ -347,7 +347,7 @@ pub async fn fetch_metadata(
     let title = json
         .get("title")
         .and_then(|v| v.as_str())
-        .unwrap_or("Video YouTube")
+        .unwrap_or("YouTube Video")
         .to_string();
     let sanitized_title = sanitize_filename(&title);
     let channel = json
@@ -402,7 +402,7 @@ pub async fn cancel_download(
             percent: None,
             speed: None,
             eta: None,
-            message: Some("Download dibatalkan".to_string()),
+            message: Some("Download canceled".to_string()),
         },
     );
     Ok(())
@@ -415,19 +415,19 @@ pub async fn start_download(
     request: DownloadRequest,
 ) -> Result<LibraryItemView, String> {
     if !is_valid_youtube_url(&request.url) {
-        return Err("URL YouTube tidak valid.".to_string());
+        return Err("Invalid YouTube URL.".to_string());
     }
 
     if let Some(clip) = &request.clip {
         if clip.end_sec <= clip.start_sec {
-            return Err("Waktu selesai clip harus lebih besar dari waktu mulai.".to_string());
+            return Err("Clip end time must be after start time.".to_string());
         }
     }
 
     let ytdlp = resolve_ytdlp_path(&app)
-        .ok_or_else(|| "yt-dlp.exe belum tersedia. Jalankan setup engine dulu.".to_string())?;
+        .ok_or_else(|| "yt-dlp.exe is not installed yet. Run engine setup first.".to_string())?;
     let ffmpeg = resolve_ffmpeg_path(&app)
-        .ok_or_else(|| "ffmpeg.exe belum tersedia. Jalankan setup engine dulu.".to_string())?;
+        .ok_or_else(|| "ffmpeg.exe is not installed yet. Run engine setup first.".to_string())?;
 
     let settings = load_settings(&app)?;
     let category = settings
@@ -435,16 +435,16 @@ pub async fn start_download(
         .iter()
         .find(|c| c.id == request.category_id)
         .or_else(|| settings.categories.first())
-        .ok_or_else(|| "Kategori tidak ditemukan.".to_string())?
+        .ok_or_else(|| "Category not found.".to_string())?
         .clone();
 
     let target_dir = category_folder(&settings, &category);
     fs::create_dir_all(&target_dir)
-        .map_err(|e| format!("Gagal membuat folder tujuan {}: {e}", target_dir.display()))?;
+        .map_err(|e| format!("Failed to create destination folder {}: {e}", target_dir.display()))?;
 
     let staging_dir = target_dir.join(format!(".ytdown_tmp_{}", Uuid::new_v4()));
     fs::create_dir_all(&staging_dir)
-        .map_err(|e| format!("Gagal membuat folder sementara: {e}"))?;
+        .map_err(|e| format!("Failed to create temporary folder: {e}"))?;
 
     manager.download_cancelled.store(false, Ordering::SeqCst);
 
@@ -465,7 +465,7 @@ pub async fn start_download(
         Ok(c) => c,
         Err(e) => {
             let _ = fs::remove_dir_all(&staging_dir);
-            return Err(format!("Gagal memulai yt-dlp: {e}"));
+            return Err(format!("Failed to start yt-dlp: {e}"));
         }
     };
 
@@ -481,9 +481,9 @@ pub async fn start_download(
             speed: None,
             eta: None,
             message: Some(if request.clip.is_some() {
-                "Mengunduh segmen clip...".to_string()
+                "Downloading clip segment...".to_string()
             } else {
-                "Memulai unduhan...".to_string()
+                "Starting download...".to_string()
             }),
         },
     );
@@ -526,7 +526,7 @@ pub async fn start_download(
     let status = child
         .wait()
         .await
-        .map_err(|e| format!("Proses yt-dlp terganggu: {e}"))?;
+        .map_err(|e| format!("yt-dlp process interrupted: {e}"))?;
 
     *manager.active_download_pid.lock().await = None;
     if let Some(t) = stdout_task {
@@ -538,14 +538,14 @@ pub async fn start_download(
 
     if manager.download_cancelled.load(Ordering::SeqCst) {
         let _ = fs::remove_dir_all(&staging_dir);
-        return Err("Download dibatalkan.".to_string());
+        return Err("Download canceled.".to_string());
     }
 
     if !status.success() {
         let err_msg = last_stderr.lock().await.clone();
         let _ = fs::remove_dir_all(&staging_dir);
         let final_msg = if err_msg.is_empty() {
-            "yt-dlp gagal mengunduh video.".to_string()
+            "yt-dlp failed to download the video.".to_string()
         } else {
             err_msg
         };
@@ -569,7 +569,7 @@ pub async fn start_download(
             percent: Some(98.0),
             speed: None,
             eta: None,
-            message: Some(format!("Menyimpan ke {}...", category.name)),
+            message: Some(format!("Saving to {}...", category.name)),
         },
     );
 
@@ -632,7 +632,7 @@ pub async fn start_download(
             percent: Some(100.0),
             speed: None,
             eta: None,
-            message: Some("Selesai".to_string()),
+            message: Some("Done".to_string()),
         },
     );
 

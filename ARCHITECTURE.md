@@ -123,7 +123,7 @@ ytdown/
 ### Modules
 
 - **`models.rs`**: Defines `OutputFormat` (`Mp4`, `Mp3`, `Wav`), `Category`, `AppSettings`, `VideoMetadata`, `ClipRange`, `DownloadRequest`, `DownloadProgressEvent`, `LibraryItem`, `LibraryItemView`, `EngineStatus`, and `EngineSetupProgressEvent`.
-- **`store.rs`**: Manages `config.json` and `library.json` in `app_data_dir()`, creates default settings (`root_dir` under Windows `Videos\YTDown`, 4 starter categories: `Meme`, `Referensi`, `Musik`, `SFX`), sanitizes filenames against Windows illegal characters and reserved device names (`CON`, `PRN`, `AUX`, `NUL`, `COM1–9`, `LPT1–9`), resolves unique paths (`stem (2).ext` on collision without adding clip timestamps), and performs cross-drive safe file moves (`fs::rename` with `fs::copy` + `fs::remove_file` fallback).
+- **`store.rs`**: Manages `config.json` and `library.json` in `app_data_dir()`, creates default settings (`root_dir` under Windows `Videos\YTDown`, 4 starter categories: `Meme`, `Reference`, `Music`, `SFX`), sanitizes filenames against Windows illegal characters and reserved device names (`CON`, `PRN`, `AUX`, `NUL`, `COM1–9`, `LPT1–9`), resolves unique paths (`stem (2).ext` on collision without adding clip timestamps), and performs cross-drive safe file moves (`fs::rename` with `fs::copy` + `fs::remove_file` fallback).
 - **`engine.rs`**: Resolves `yt-dlp.exe` and `ffmpeg.exe` (AppData `bin/` first, `PATH` fallback). Downloads official `yt-dlp.exe` and FFmpeg archives (`BtbN/FFmpeg-Builds` primary, `gyan.dev` fallback), extracts only `ffmpeg.exe` and `ffprobe.exe`, and handles daily-throttled GitHub release checks (`check_ytdlp_update`).
 - **`downloader.rs`**: Holds `DownloadManager` state (`active_download_pid`, `download_cancelled`, `active_metadata_pid`). Cancelling a download or starting a new metadata fetch terminates the child process tree via `taskkill /PID <pid> /T /F` (hidden with `CREATE_NO_WINDOW`) so no orphaned `ffmpeg.exe` processes remain.
 - **`library.rs`**: Queries `library.json` with live `exists_on_disk` checks, opens files via `tauri-plugin-opener`, highlights files in Explorer via `explorer.exe /select,<path>`, moves files between category folders, and removes items.
@@ -206,7 +206,7 @@ sequenceDiagram
 - **State & Shortcuts (`App.tsx`)**: Owns `AppSettings`, `libraryItems`, `engineStatus`, metadata debounce (`320 ms`), download phase, and global keybindings (`Tab` switches Download ↔ Library when no modal is open, `Esc` closes modals or hides to tray, `Enter` starts download).
 - **3-Layer Apple HIG Styling (`src/styles/theme.css`)**:
   - Neutral Dark (`#1c1c1e` / `#252528`) and Light (`#fbfbfd` / `#f2f2f7`) surfaces with specular inner top highlights (`inset 0 1px 0`).
-  - **Primary Accent (Apple Blue)**: Primary Download CTA, progress track, active `Potong` toggle, focus rings.
+  - **Primary Accent (Apple Blue)**: Primary Download CTA, progress track, active `Trim` toggle, focus rings.
   - **Secondary Accent (Apple Indigo)**: Active category pill and library category filter, visually separating *destination folder* from *action controls*.
   - **Semantic Green / Red**: Strictly reserved for completion checks, engine health dots, validation errors, and destructive hover states.
 

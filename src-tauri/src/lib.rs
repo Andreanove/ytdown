@@ -57,7 +57,7 @@ fn register_global_shortcut(app: &AppHandle, shortcut_str: &str) -> Result<(), S
             toggle_main_window(app_handle);
         }
     })
-    .map_err(|e| format!("Gagal mendaftarkan shortcut {shortcut_str}: {e}"))
+    .map_err(|e| format!("Failed to register shortcut {shortcut_str}: {e}"))
 }
 
 #[tauri::command]
@@ -103,7 +103,7 @@ fn get_autostart() -> Result<bool, String> {
         apply_no_window_std(&mut cmd);
         let out = cmd
             .output()
-            .map_err(|e| format!("Gagal memeriksa registry startup: {e}"))?;
+            .map_err(|e| format!("Failed to check startup registry: {e}"))?;
         Ok(out.status.success())
     }
     #[cfg(not(target_os = "windows"))]
@@ -118,7 +118,7 @@ fn set_autostart(enabled: bool) -> Result<bool, String> {
     {
         if enabled {
             let exe = std::env::current_exe()
-                .map_err(|e| format!("Gagal membaca path aplikasi: {e}"))?;
+                .map_err(|e| format!("Failed to read application path: {e}"))?;
             let command_str = format_autostart_command(&exe);
             let mut cmd = std::process::Command::new("reg");
             cmd.args([
@@ -135,10 +135,10 @@ fn set_autostart(enabled: bool) -> Result<bool, String> {
             apply_no_window_std(&mut cmd);
             let out = cmd
                 .output()
-                .map_err(|e| format!("Gagal menyimpan startup registry: {e}"))?;
+                .map_err(|e| format!("Failed to save startup registry: {e}"))?;
             if !out.status.success() {
                 let err = String::from_utf8_lossy(&out.stderr);
-                return Err(format!("Gagal mengaktifkan auto-start: {}", err.trim()));
+                return Err(format!("Failed to enable auto-start: {}", err.trim()));
             }
             Ok(true)
         } else {
@@ -171,8 +171,8 @@ pub fn run() {
             let settings = load_settings(app.handle()).unwrap_or_default();
 
             // Setup System Tray
-            let open_item = MenuItem::with_id(app, "open", "Buka YTDown", true, None::<&str>)?;
-            let quit_item = MenuItem::with_id(app, "quit", "Keluar", true, None::<&str>)?;
+            let open_item = MenuItem::with_id(app, "open", "Open YTDown", true, None::<&str>)?;
+            let quit_item = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
             let tray_menu = Menu::with_items(app, &[&open_item, &quit_item])?;
 
             let mut tray_builder = TrayIconBuilder::with_id("main-tray")

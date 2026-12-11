@@ -44,13 +44,13 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
   return (
     <section className="tab-panel" role="tabpanel">
       <div className="library-toolbar">
-        <div className="library-filters" role="tablist" aria-label="Filter Kategori">
+        <div className="library-filters" role="tablist" aria-label="Filter Categories">
           <button
             type="button"
             className={`filter-tab${filterCat === "all" ? " is-active" : ""}`}
             onClick={() => setFilterCat("all")}
           >
-            Semua <span className="filter-count">{items.length}</span>
+            All <span className="filter-count">{items.length}</span>
           </button>
           {categories.map((cat) => {
             const count = items.filter((i) => i.category_id === cat.id).length;
@@ -72,7 +72,7 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
           <input
             type="search"
             className="search-input"
-            placeholder="Cari file..."
+            placeholder="Search files..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -83,8 +83,8 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
         {filteredItems.length === 0 ? (
           <div className="lib-empty">
             {search.trim()
-              ? `Tidak ada file yang cocok dengan "${search}".`
-              : "Belum ada file di kategori ini."}
+              ? `No files match "${search}".`
+              : "No files in this category yet."}
           </div>
         ) : (
           filteredItems.map((item) => {
@@ -96,7 +96,7 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
               formatRelativeDate(item.downloaded_at),
             ];
             if (item.clipped) subParts.push("Clip");
-            if (!item.exists_on_disk) subParts.push("File dipindah/hilang");
+            if (!item.exists_on_disk) subParts.push("File moved or missing");
 
             return (
               <div key={item.id} className="lib-row">
@@ -117,8 +117,8 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
                   <button
                     type="button"
                     className="lib-icon-btn"
-                    title="Putar file"
-                    aria-label={`Putar ${item.filename}`}
+                    title="Play file"
+                    aria-label={`Play ${item.filename}`}
                     onClick={() => onPlay(item.file_path)}
                   >
                     <Play size={14} strokeWidth={1.8} />
@@ -126,15 +126,15 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
                   <button
                     type="button"
                     className="lib-icon-btn"
-                    title="Buka di Explorer"
-                    aria-label={`Buka ${item.filename} di Explorer`}
+                    title="Show in Explorer"
+                    aria-label={`Show ${item.filename} in Explorer`}
                     onClick={() => onReveal(item.file_path)}
                   >
                     <Folder size={14} strokeWidth={1.8} />
                   </button>
                   <select
                     className="move-select"
-                    title="Pindah kategori 1-klik"
+                    title="1-click category move"
                     value={item.category_id}
                     onChange={(e) => onMoveCategory(item.id, e.target.value)}
                   >
@@ -147,8 +147,8 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
                   <button
                     type="button"
                     className="lib-icon-btn is-danger"
-                    title="Hapus dari Library"
-                    aria-label={`Hapus ${item.filename}`}
+                    title="Remove from Library"
+                    aria-label={`Remove ${item.filename}`}
                     onClick={() => onDelete(item.id, false)}
                   >
                     <Trash2 size={14} strokeWidth={1.8} />

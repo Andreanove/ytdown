@@ -6,6 +6,9 @@ src-tauri/target/
 # Design Prototype (kept locally, excluded from GitHub)
 prototype/
 
+# Promo Video Project (Remotion, node_modules, local media assets)
+ytdown-promotion/
+
 # Logs & Temp Files
 *.log
 *.tmp

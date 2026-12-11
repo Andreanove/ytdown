@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Minus, Settings, X } from "lucide-react";
 import { api } from "./api";
+import logoUrl from "./assets/logo.png";
 import { DownloadTab } from "./components/DownloadTab";
 import { EngineSetupModal } from "./components/EngineSetupModal";
 import { LibraryTab } from "./components/LibraryTab";
@@ -24,15 +25,15 @@ const DEFAULT_SETTINGS: AppSettings = {
   categories: [
     { id: "meme", name: "Meme", default_format: "mp4", default_quality: "720p", custom_folder: null },
     {
-      id: "referensi",
-      name: "Referensi",
+      id: "reference",
+      name: "Reference",
       default_format: "mp4",
       default_quality: "1080p",
       custom_folder: null,
     },
     {
-      id: "musik",
-      name: "Musik",
+      id: "music",
+      name: "Music",
       default_format: "mp3",
       default_quality: "320kbps",
       custom_folder: null,
@@ -117,13 +118,13 @@ export const App: React.FC = () => {
       setSetupOpen(true);
       setSetupRunning(true);
       setSetupError(null);
-      setSetupProgress({ step: "Memulai unduhan engine...", percent: 2, done: false, error: null });
+      setSetupProgress({ step: "Starting engine download...", percent: 2, done: false, error: null });
       try {
         const status = await api.setupEngines(forceReinstall);
         setEngineStatus(status);
         setSetupRunning(false);
         setSetupOpen(false);
-        showToast("Engine siap digunakan");
+        showToast("Engines ready");
       } catch (err) {
         setSetupRunning(false);
         setSetupError(String(err));
@@ -142,7 +143,7 @@ export const App: React.FC = () => {
     setUrl(clip);
     setDownloadPhase("ready");
     setActiveTab("download");
-    showToast("URL YouTube terdeteksi dari clipboard");
+    showToast("YouTube URL detected from clipboard");
   }, [showToast]);
 
   // Initial Boot
@@ -291,11 +292,11 @@ export const App: React.FC = () => {
   const handleStartDownload = useCallback(async () => {
     if (downloadPhase === "downloading") return;
     if (!isValidYoutubeUrl(url)) {
-      showToast("Masukkan link YouTube yang valid");
+      showToast("Enter a valid YouTube link");
       return;
     }
     if (clipEnabled && clipEndSec <= clipStartSec) {
-      showToast("Waktu selesai clip harus lebih besar dari waktu mulai");
+      showToast("Clip end time must be after start time");
       return;
     }
 
@@ -305,7 +306,7 @@ export const App: React.FC = () => {
       percent: 0,
       speed: null,
       eta: null,
-      message: clipEnabled ? "Mengunduh segmen..." : "Memulai unduhan...",
+      message: clipEnabled ? "Downloading segment..." : "Starting download...",
     });
 
     try {
@@ -343,7 +344,7 @@ export const App: React.FC = () => {
     try {
       await api.cancelDownload();
       setDownloadPhase("ready");
-      showToast("Download dibatalkan");
+      showToast("Download canceled");
     } catch (err) {
       showToast(String(err));
     }
@@ -365,7 +366,7 @@ export const App: React.FC = () => {
     try {
       const updated = await api.updateHotkey(hotkey);
       setSettings(updated);
-      showToast(`Hotkey diubah ke ${hotkey}`);
+      showToast(`Hotkey changed to ${hotkey}`);
     } catch (err) {
       showToast(String(err));
     }
@@ -376,7 +377,7 @@ export const App: React.FC = () => {
     try {
       const res = await api.setAutostart(next);
       setAutostart(res);
-      showToast(res ? "Auto-start di Tray diaktifkan" : "Auto-start dinonaktifkan");
+      showToast(res ? "Tray auto-start enabled" : "Tray auto-start disabled");
     } catch (err) {
       showToast(String(err));
     } finally {
@@ -389,7 +390,7 @@ export const App: React.FC = () => {
     try {
       const status = await api.updateYtdlp();
       setEngineStatus(status);
-      showToast(`yt-dlp diperbarui (${status.ytdlp_version || "terbaru"})`);
+      showToast(`yt-dlp updated (${status.ytdlp_version || "latest"})`);
     } catch (err) {
       showToast(String(err));
     } finally {
@@ -400,7 +401,7 @@ export const App: React.FC = () => {
   const handlePasteClipboard = async () => {
     const clip = (await api.readClipboardText()).trim();
     if (!clip) {
-      showToast("Clipboard kosong");
+      showToast("Clipboard is empty");
       return;
     }
     lastClipboardUrlRef.current = clip;
@@ -456,10 +457,14 @@ export const App: React.FC = () => {
     <main className="app-window" role="application" aria-label="YTDown">
       {/* Apple 3-column Titlebar (no app name, draggable) */}
       <header className="titlebar" data-tauri-drag-region>
-        <div className="titlebar-left" data-tauri-drag-region />
+        <div className="titlebar-left" data-tauri-drag-region>
+          <span className="titlebar-brand-tile" data-tauri-drag-region>
+            <img src={logoUrl} alt="" />
+          </span>
+        </div>
 
         <div className="titlebar-center">
-          <nav className="title-segmented" role="tablist" aria-label="Navigasi Utama">
+          <nav className="title-segmented" role="tablist" aria-label="Main Navigation">
             <button
               type="button"
               role="tab"
@@ -480,7 +485,7 @@ export const App: React.FC = () => {
               <span className="tab-count">{libraryItems.length}</span>
             </button>
           </nav>
-          <kbd className="tab-hint-kbd" title="Tekan Tab untuk berpindah tab">
+          <kbd className="tab-hint-kbd" title="Press Tab to switch views">
             Tab
           </kbd>
         </div>
@@ -489,8 +494,8 @@ export const App: React.FC = () => {
           <button
             type="button"
             className="icon-btn"
-            title="Pengaturan"
-            aria-label="Pengaturan"
+            title="Settings"
+            aria-label="Settings"
             onClick={() => {
               setFocusNewCategory(false);
               setSettingsOpen(true);
@@ -499,7 +504,7 @@ export const App: React.FC = () => {
           >
             <Settings size={16} strokeWidth={1.6} />
             {engineStatus?.update_available && (
-              <span className="update-dot" title="Update yt-dlp tersedia" />
+              <span className="update-dot" title="yt-dlp update available" />
             )}
           </button>
 
@@ -508,8 +513,8 @@ export const App: React.FC = () => {
           <button
             type="button"
             className="icon-btn"
-            title="Sembunyikan ke Tray (Esc)"
-            aria-label="Minimize ke Tray"
+            title="Minimize to Tray (Esc)"
+            aria-label="Minimize to Tray"
             onClick={() => void api.hideWindow()}
           >
             <Minus size={14} strokeWidth={1.8} />
@@ -517,8 +522,8 @@ export const App: React.FC = () => {
           <button
             type="button"
             className="icon-btn icon-btn-close"
-            title="Tutup ke Tray (Esc)"
-            aria-label="Tutup ke Tray"
+            title="Close to Tray (Esc)"
+            aria-label="Close to Tray"
             onClick={() => void api.hideWindow()}
           >
             <X size={14} strokeWidth={1.8} />
@@ -594,7 +599,7 @@ export const App: React.FC = () => {
                   );
                   const targetName =
                     settings.categories.find((c) => c.id === targetCatId)?.name || targetCatId;
-                  showToast(`Dipindahkan ke ${targetName}`);
+                  showToast(`Moved to ${targetName}`);
                 })
                 .catch((e) => showToast(String(e)));
             }}
@@ -603,7 +608,7 @@ export const App: React.FC = () => {
                 .deleteLibraryItem(itemId, delFile)
                 .then(() => {
                   setLibraryItems((prev) => prev.filter((it) => it.id !== itemId));
-                  showToast("Dihapus dari Library");
+                  showToast("Removed from Library");
                 })
                 .catch((e) => showToast(String(e)));
             }}

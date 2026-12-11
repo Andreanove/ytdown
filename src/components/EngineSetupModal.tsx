@@ -21,15 +21,14 @@ export const EngineSetupModal: React.FC<EngineSetupModalProps> = ({
   if (!open) return null;
 
   const pct = Math.round(progress?.percent ?? 0);
-  const label = progress?.step || "Menyiapkan yt-dlp.exe & ffmpeg.exe...";
+  const label = progress?.step || "Preparing yt-dlp.exe & ffmpeg.exe...";
 
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
       <div className="setup-card">
-        <h3 id="setupTitle">Menyiapkan Engine</h3>
+        <h3 id="setupTitle">Setting Up Engines</h3>
         <p className="setup-desc">
-          Mengunduh <code>yt-dlp.exe</code> &amp; <code>ffmpeg.exe</code> ke folder aplikasi (sekali
-          saja, tanpa terminal berkedip).
+          Downloading <code>yt-dlp.exe</code> &amp; <code>ffmpeg.exe</code> to the app folder (one-time setup, no flashing terminals).
         </p>
 
         {error && <p className="setup-error">{error}</p>}
@@ -47,12 +46,12 @@ export const EngineSetupModal: React.FC<EngineSetupModalProps> = ({
         <div className="setup-actions">
           {!running && (
             <button type="button" className="quiet-btn is-strong" onClick={onStart}>
-              {error ? "Coba Lagi" : "Mulai Setup"}
+              {error ? "Retry" : "Start Setup"}
             </button>
           )}
           {!running && (
             <button type="button" className="quiet-btn" onClick={onClose}>
-              Nanti
+              Later
             </button>
           )}
         </div>

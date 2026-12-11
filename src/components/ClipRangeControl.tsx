@@ -60,7 +60,7 @@ export const ClipRangeControl: React.FC<ClipRangeControlProps> = ({
       <div className="clip-row-top">
         <div className="clip-time-pair">
           <div className="time-field">
-            <label htmlFor="clipStartInput">Mulai</label>
+            <label htmlFor="clipStartInput">Start</label>
             <input
               id="clipStartInput"
               type="text"
@@ -79,7 +79,7 @@ export const ClipRangeControl: React.FC<ClipRangeControlProps> = ({
           </div>
           <span className="time-dash">—</span>
           <div className="time-field">
-            <label htmlFor="clipEndInput">Selesai</label>
+            <label htmlFor="clipEndInput">End</label>
             <input
               id="clipEndInput"
               type="text"
@@ -97,7 +97,7 @@ export const ClipRangeControl: React.FC<ClipRangeControlProps> = ({
             />
           </div>
         </div>
-        <span className="clip-summary">{clipDuration} detik</span>
+        <span className="clip-summary">{clipDuration} sec</span>
       </div>
 
       <div className="range-slider-wrap">
@@ -115,7 +115,7 @@ export const ClipRangeControl: React.FC<ClipRangeControlProps> = ({
           max={safeMax}
           step={1}
           value={startSec}
-          aria-label="Waktu mulai"
+          aria-label="Start time"
           onChange={(e) => {
             const val = Number(e.target.value);
             onChange(Math.min(val, endSec - 1), endSec);
@@ -127,7 +127,7 @@ export const ClipRangeControl: React.FC<ClipRangeControlProps> = ({
           max={safeMax}
           step={1}
           value={endSec}
-          aria-label="Waktu selesai"
+          aria-label="End time"
           onChange={(e) => {
             const val = Number(e.target.value);
             onChange(startSec, Math.max(val, startSec + 1));

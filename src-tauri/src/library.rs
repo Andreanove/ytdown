@@ -33,15 +33,15 @@ pub fn reveal_in_explorer(file_path: String) -> Result<(), String> {
             Command::new("explorer.exe")
                 .arg(format!("/select,{}", path.display()))
                 .spawn()
-                .map_err(|e| format!("Gagal membuka Explorer: {e}"))?;
+                .map_err(|e| format!("Failed to open Explorer: {e}"))?;
         } else if let Some(parent) = path.parent() {
             if parent.exists() {
                 Command::new("explorer.exe")
                     .arg(parent)
                     .spawn()
-                    .map_err(|e| format!("Gagal membuka folder: {e}"))?;
+                    .map_err(|e| format!("Failed to open folder: {e}"))?;
             } else {
-                return Err("File dan foldernya tidak ditemukan di disk.".to_string());
+                return Err("File and its folder were not found on disk.".to_string());
             }
         }
     }
@@ -51,7 +51,7 @@ pub fn reveal_in_explorer(file_path: String) -> Result<(), String> {
         Command::new("xdg-open")
             .arg(target)
             .spawn()
-            .map_err(|e| format!("Gagal membuka file manager: {e}"))?;
+            .map_err(|e| format!("Failed to open file manager: {e}"))?;
     }
     Ok(())
 }
@@ -59,11 +59,11 @@ pub fn reveal_in_explorer(file_path: String) -> Result<(), String> {
 #[tauri::command]
 pub fn open_file(app: AppHandle, file_path: String) -> Result<(), String> {
     if !Path::new(&file_path).exists() {
-        return Err("File tidak ditemukan di disk.".to_string());
+        return Err("File was not found on disk.".to_string());
     }
     app.opener()
         .open_path(file_path, None::<&str>)
-        .map_err(|e| format!("Gagal memutar/membuka file: {e}"))
+        .map_err(|e| format!("Failed to open file: {e}"))
 }
 
 #[tauri::command]
@@ -77,13 +77,13 @@ pub fn move_library_item_category(
         .categories
         .iter()
         .find(|c| c.id == target_category_id)
-        .ok_or_else(|| "Kategori tujuan tidak ditemukan.".to_string())?;
+        .ok_or_else(|| "Target category not found.".to_string())?;
 
     let mut items = load_library_items(&app)?;
     let idx = items
         .iter()
         .position(|i| i.id == item_id)
-        .ok_or_else(|| "Item tidak ditemukan di Library.".to_string())?;
+        .ok_or_else(|| "Item not found in Library.".to_string())?;
 
     if items[idx].category_id == target_category_id {
         let exists = Path::new(&items[idx].file_path).is_file();
@@ -133,7 +133,7 @@ pub fn delete_library_item(
             let p = Path::new(&removed.file_path);
             if p.is_file() {
                 fs::remove_file(p)
-                    .map_err(|e| format!("Gagal menghapus file di disk: {e}"))?;
+                    .map_err(|e| format!("Failed to delete file on disk: {e}"))?;
             }
         }
         save_library_items(&app, &items)?;

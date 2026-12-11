@@ -2,7 +2,7 @@ import type { AppSettings, Category, OutputFormat } from "../types";
 
 export const QUALITY_OPTIONS: Record<OutputFormat, Array<{ value: string; label: string }>> = {
   mp4: [
-    { value: "best", label: "Best (Otomatis Terbaik)" },
+    { value: "best", label: "Best (Auto)" },
     { value: "2160p", label: "4K (2160p)" },
     { value: "1440p", label: "1440p" },
     { value: "1080p", label: "1080p (H.264)" },
@@ -76,9 +76,9 @@ export function formatRelativeDate(epochSec: number): string {
   const now = new Date();
   const dt = new Date(epochSec * 1000);
   const diffDays = Math.floor((now.setHours(0, 0, 0, 0) - new Date(dt).setHours(0, 0, 0, 0)) / 86400000);
-  if (diffDays <= 0) return "Hari ini";
-  if (diffDays === 1) return "Kemarin";
-  return dt.toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+  if (diffDays <= 0) return "Today";
+  if (diffDays === 1) return "Yesterday";
+  return dt.toLocaleDateString("en-US", { day: "numeric", month: "short" });
 }
 
 export function getCategoryFolder(settings: AppSettings, category?: Category): string {

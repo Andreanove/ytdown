@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YTDown — Fast, Ad-Free YouTube Downloader for Windows</title>
+  <meta name="description" content="A lightweight Windows YouTube downloader built with Tauri v2 and Rust. Zero ads, automatic category folders, and frame-accurate clipping for meme &amp; video creators." />
+
+  <link rel="icon" type="image/png" href="images/logo.png" />
+  <link rel="apple-touch-icon" href="images/logo.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search);
+      var t = p.get("theme") || localStorage.getItem("ytdown_theme") || "dark";
+      document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark");
+    })();
+  </script>
+</head>
+<body>
+  <!-- Weightless Ambient Particle Canvas -->
+  <canvas id="antigravity-canvas" aria-hidden="true"></canvas>
+
+  <!-- Slim Frosted Navbar -->
+  <header class="nav-shell">
+    <div class="nav-inner">
+      <a href="#top" class="nav-brand">
+        <span class="brand-tile" aria-hidden="true">
+          <img src="images/logo.png" alt="" width="24" height="24" />
+        </span>
+        <span class="brand-name">YTDown</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#why" data-i18n="nav_why">Why YTDown</a>
+        <a href="#features" data-i18n="nav_features">Features</a>
+        <a href="#workflow" data-i18n="nav_workflow">Workflow</a>
+        <a href="#about" data-i18n="nav_about">About</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="pill-switch" role="group" aria-label="Language">
+          <button type="button" class="pill-opt is-active" data-lang="en">EN</button>
+          <button type="button" class="pill-opt" data-lang="id">ID</button>
+        </div>
+
+        <button
+          id="themeToggleBtn"
+          type="button"
+          class="theme-toggle"
+          aria-label="Switch Dark or Light theme"
+          title="Dark / Light"
+        >
+          <svg id="themeIconSun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" hidden>
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+          <svg id="themeIconMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+          <span id="themeLabel" class="theme-label">Dark</span>
+        </button>
+
+        <a
+          href="https://github.com/Andreanove/ytdown"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="icon-btn"
+          aria-label="GitHub Repository"
+          title="GitHub"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/>
+          </svg>
+        </a>
+
+        <a
+          href="https://github.com/Andreanove/ytdown/releases/latest/download/YTDown_0.1.0_x64-setup.exe"
+          download
+          class="nav-cta js-download-link"
+          data-i18n="nav_download"
+        >Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Centered Keynote Hero -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          <span data-i18n="hero_eyebrow">Windows 10/11 · 100% Ad-Free · Open Source</span>
+        </div>
+
+        <h1 class="hero-title" data-i18n-html="hero_title_html">
+          Download YouTube clips.<br />
+          <span class="title-muted">Zero ads, zero messy folders.</span>
+        </h1>
+
+        <p class="hero-sub" data-i18n="hero_sub">
+          Built for meme creators and YouTube editors. Pick a category template, rename before saving, and grab the exact 5-second clip you need — cleanly organized in one window.
+        </p>
+
+        <div class="hero-cta-row">
+          <a
+            href="https://github.com/Andreanove/ytdown/releases/latest/download/YTDown_0.1.0_x64-setup.exe"
+            download
+            class="btn-primary js-download-link"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span data-i18n="hero_cta">Download Setup for Windows</span>
+            <span class="version-pill js-version-badge">v0.1</span>
+          </a>
+
+          <a
+            href="https://github.com/Andreanove/ytdown"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-secondary"
+            data-i18n="hero_github"
+          >View on GitHub ↗</a>
+        </div>
+
+        <p class="platform-note" data-i18n="hero_platform_note">
+          Currently built &amp; tested for Windows 10/11 (64-bit) only · Direct setup installer · Free &amp; Open Source (MIT)
+        </p>
+
+        <!-- Stacked Cross-Fading Hero Showcase -->
+        <div class="hero-visual">
+          <button type="button" class="hero-media-stack" id="heroZoomBtn" aria-label="Inspect YTDown application screenshot">
+            <img
+              src="images/hero-download.png"
+              alt="YTDown Dark Mode"
+              class="hero-shot hero-shot--dark"
+              width="920"
+              height="700"
+            />
+            <img
+              src="images/feature-light-mode.png"
+              alt="YTDown Light Mode"
+              class="hero-shot hero-shot--light"
+              width="920"
+              height="700"
+            />
+            <span class="zoom-pill" data-i18n="click_zoom">Click to zoom</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 · WHY YTDOWN -->
+    <section id="why" class="section reveal">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-index">01</span>
+          <h2 class="section-title" data-i18n="why_title">No sketchy sites. No sorting chores.</h2>
+          <p class="section-sub" data-i18n="why_sub">Designed to replace ad-filled web downloaders and cluttered Downloads folders.</p>
+        </div>
+
+        <div class="bento-3">
+          <article class="glass-card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            </div>
+            <h3 data-i18n="why_1_title">100% Clean &amp; Ad-Free</h3>
+            <p data-i18n="why_1_desc">Skip pop-up ads, redirects, and fake download buttons. Everything runs locally on your Windows PC with zero tracking.</p>
+            <div class="mono-tags">
+              <span>WebView2</span>
+              <span>~15.7 MB</span>
+              <span>Local</span>
+            </div>
+          </article>
+
+          <article class="glass-card">
+            <div class="card-icon is-indigo" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+              </svg>
+            </div>
+            <h3 data-i18n="why_2_title">Zero Manual File Sorting</h3>
+            <p data-i18n="why_2_desc">Category templates (Meme, Reference, Music, SFX, or custom) automatically apply format &amp; quality and save directly to tidy folders.</p>
+            <div class="mono-tags">
+              <span>Auto-Folder</span>
+              <span>Safe (2)</span>
+              <span>--no-playlist</span>
+            </div>
+          </article>
+
+          <article class="glass-card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>
+                <path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/>
+              </svg>
+            </div>
+            <h3 data-i18n="why_3_title">Made for Meme &amp; Video Creators</h3>
+            <p data-i18n="why_3_desc">Grab a 5-second H.264 clip or clean WAV sound effect from a 2-hour video — ready immediately for Premiere, CapCut, DaVinci, or Discord.</p>
+            <div class="mono-tags">
+              <span>H.264 + AAC</span>
+              <span>MP3 / WAV</span>
+              <span>5s Clip</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 · FEATURE SHOWCASE (Pre-Stacked Cross-Fade) -->
+    <section id="features" class="section reveal">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-index">02</span>
+          <h2 class="section-title" data-i18n="feat_title">Focused tools for a fast daily loop.</h2>
+          <p class="section-sub" data-i18n="feat_sub">Select any feature to smoothly cross-fade through the real desktop UI.</p>
+        </div>
+
+        <div class="feature-tabs" role="tablist" aria-label="Feature Showcase">
+          <button type="button" role="tab" aria-selected="true" class="ftab-btn is-active" data-feature="clip" data-i18n="tab_clip">Time-Range Clip</button>
+          <button type="button" role="tab" aria-selected="false" class="ftab-btn" data-feature="library" data-i18n="tab_library">Library &amp; 1-Click Move</button>
+          <button type="button" role="tab" aria-selected="false" class="ftab-btn" data-feature="settings" data-i18n="tab_settings">Tray Auto-Start &amp; Engine</button>
+          <button type="button" role="tab" aria-selected="false" class="ftab-btn" data-feature="light" data-i18n="tab_light">Dark &amp; Light Mode</button>
+        </div>
+
+        <div class="feature-stage">
+          <!-- Pre-Stacked Cross-Fading Copy Panels -->
+          <div class="fade-copy-stack">
+            <div class="fade-panel is-active" data-feature="clip">
+              <span class="feature-badge" data-i18n="feat_clip_badge">Precision Cutting</span>
+              <h3 data-i18n="feat_clip_heading">Download only the 5 seconds you need.</h3>
+              <p data-i18n="feat_clip_desc">Stop downloading two-hour podcasts just to extract one reaction clip. Cut exact timestamps with frame-accurate MP4 keyframes.</p>
+              <ul class="feature-list">
+                <li data-i18n="feat_clip_li1">Flexible MM:SS inputs synced with a visual dual-thumb slider</li>
+                <li data-i18n="feat_clip_li2">Editable pre-download filename — no unwanted auto-timestamps</li>
+                <li data-i18n="feat_clip_li3">H.264 + AAC prioritized up to 1080p for instant editor compatibility</li>
+              </ul>
+              <div class="mono-tags">
+                <span>--download-sections</span>
+                <span>--force-keyframes-at-cuts</span>
+              </div>
+            </div>
+
+            <div class="fade-panel" data-feature="library">
+              <span class="feature-badge is-indigo" data-i18n="feat_lib_badge">Clean Organization</span>
+              <h3 data-i18n="feat_lib_heading">Search, play, and re-sort files in one click.</h3>
+              <p data-i18n="feat_lib_desc">Every downloaded clip and audio track is indexed by category so you never have to dig through a cluttered Downloads folder again.</p>
+              <ul class="feature-list">
+                <li data-i18n="feat_lib_li1">Instant search &amp; category filter pills with live counts</li>
+                <li data-i18n="feat_lib_li2">Highlight any file directly inside Windows Explorer</li>
+                <li data-i18n="feat_lib_li3">Move files between folders (even across drives) in one click</li>
+              </ul>
+              <div class="mono-tags">
+                <span>explorer /select</span>
+                <span>Cross-Drive Move</span>
+              </div>
+            </div>
+
+            <div class="fade-panel" data-feature="settings">
+              <span class="feature-badge" data-i18n="feat_set_badge">Zero Maintenance</span>
+              <h3 data-i18n="feat_set_heading">Ready after every boot, engines self-managed.</h3>
+              <p data-i18n="feat_set_desc">Flip on silent tray auto-start once and summon YTDown anytime with Ctrl+Shift+D. yt-dlp and FFmpeg install automatically on first run.</p>
+              <ul class="feature-list">
+                <li data-i18n="feat_set_li1">Silent --minimized Windows startup toggle (no Admin required)</li>
+                <li data-i18n="feat_set_li2">Custom destination folders &amp; smart presets per category</li>
+                <li data-i18n="feat_set_li3">1-click yt-dlp updates without touching a terminal</li>
+              </ul>
+              <div class="mono-tags">
+                <span>HKCU\Run --minimized</span>
+                <span>1-Click Update</span>
+              </div>
+            </div>
+
+            <div class="fade-panel" data-feature="light">
+              <span class="feature-badge is-indigo" data-i18n="feat_light_badge">Calm Interface</span>
+              <h3 data-i18n="feat_light_heading">Consistent Dark &amp; Light modes, day or night.</h3>
+              <p data-i18n="feat_light_desc">Designed with a restrained 3-layer visual hierarchy so format choices, destinations, and actions remain effortless to scan.</p>
+              <ul class="feature-list">
+                <li data-i18n="feat_light_li1">Switch views instantly via Tab; dismiss back to tray with Esc</li>
+                <li data-i18n="feat_light_li2">Always passes --no-playlist to prevent accidental batch downloads</li>
+                <li data-i18n="feat_light_li3">Safe collision numbering (2) instead of overwriting existing files</li>
+              </ul>
+              <div class="mono-tags">
+                <span>Tab Switcher</span>
+                <span>--no-playlist</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pre-Stacked Cross-Fading Screenshots -->
+          <button type="button" class="fade-media-stack" id="featureZoomBtn" aria-label="Zoom active feature screenshot">
+            <img src="images/feature-clip.png" alt="Time-Range Clip" class="fade-shot is-active" data-feature="clip" width="920" height="700" />
+            <img src="images/feature-library.png" alt="Library &amp; 1-Click Move" class="fade-shot" data-feature="library" width="920" height="700" />
+            <img src="images/feature-settings.png" alt="Settings &amp; Auto-Start" class="fade-shot" data-feature="settings" width="920" height="700" />
+            <img src="images/feature-light-mode.png" alt="Light Mode" class="fade-shot" data-feature="light" width="920" height="700" />
+            <span class="zoom-pill" data-i18n="click_zoom">Click to zoom</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · KEYBOARD-FIRST WORKFLOW -->
+    <section id="workflow" class="section reveal">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-index">03</span>
+          <h2 class="section-title" data-i18n="wf_title">Stay in flow with four keys.</h2>
+          <p class="section-sub" data-i18n="wf_sub">Silent in the background until summoned, then finished in seconds.</p>
+        </div>
+
+        <div class="keys-grid">
+          <article class="glass-card key-card">
+            <div class="key-combo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>D</kbd></div>
+            <h3 data-i18n="wf_1_title">Wake &amp; Read Clipboard</h3>
+            <p data-i18n="wf_1_desc">Lives quietly in the tray and reads YouTube URLs passively only when you summon it.</p>
+          </article>
+
+          <article class="glass-card key-card">
+            <div class="key-combo"><kbd>Tab</kbd></div>
+            <h3 data-i18n="wf_2_title">Download ↔ Library</h3>
+            <p data-i18n="wf_2_desc">Flip effortlessly between the downloader screen and your categorized file library.</p>
+          </article>
+
+          <article class="glass-card key-card">
+            <div class="key-combo"><kbd>Enter</kbd></div>
+            <h3 data-i18n="wf_3_title">One-Key Start</h3>
+            <p data-i18n="wf_3_desc">Pick your category template, tweak the filename if needed, and press Enter.</p>
+          </article>
+
+          <article class="glass-card key-card">
+            <div class="key-combo"><kbd>Esc</kbd></div>
+            <h3 data-i18n="wf_4_title">Dismiss to Tray</h3>
+            <p data-i18n="wf_4_desc">Hide the window straight back to the Windows System Tray with hotkeys active.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 · ARCHITECTURE & DEVELOPMENT NOTE -->
+    <section id="about" class="section reveal">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-index">04</span>
+          <h2 class="section-title" data-i18n="about_title">Under the hood &amp; story.</h2>
+          <p class="section-sub" data-i18n="about_sub">Lightweight native stack paired with transparent solo-builder notes.</p>
+        </div>
+
+        <div class="about-grid">
+          <article class="glass-card about-card">
+            <div>
+              <span class="card-kicker" data-i18n="tech_kicker">Architecture</span>
+              <h3 data-i18n="tech_title">Small binary, native performance.</h3>
+              <p data-i18n="tech_desc">
+                Built with Tauri v2 and Windows WebView2 instead of bundling Chromium (~15.7 MB installer). Subprocesses run with CREATE_NO_WINDOW, config/library JSON writes are atomic, and 8 Rust unit tests verify argument, filename, and move logic.
+              </p>
+            </div>
+            <div class="about-bottom">
+              <div class="mono-tags">
+                <span>Tauri v2</span>
+                <span>Rust</span>
+                <span>React + TS</span>
+                <span>yt-dlp</span>
+                <span>FFmpeg</span>
+              </div>
+              <a
+                href="https://github.com/Andreanove/ytdown/blob/main/ARCHITECTURE.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-link"
+                data-i18n="tech_link"
+              >Read ARCHITECTURE.md →</a>
+            </div>
+          </article>
+
+          <article class="glass-card about-card">
+            <div>
+              <span class="card-kicker is-indigo" data-i18n="dev_kicker">Development Note</span>
+              <h3 data-i18n="dev_title">Honest solo-builder story.</h3>
+              <p data-i18n="dev_desc_1">
+                YTDown was created by a solo developer using an AI-assisted workflow (vibecoding) out of an urgent daily need: downloading clips cleanly without ads and keeping meme &amp; reference folders organized automatically.
+              </p>
+              <p class="second-p" data-i18n="dev_desc_2">
+                Every shortcut, category rule, and UI detail was directed and daily-tested by the author. Bug reports, reviews, and pull requests from the community are genuinely welcome.
+              </p>
+            </div>
+            <div class="about-bottom">
+              <div class="about-links">
+                <a
+                  href="https://andreanove.github.io/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-link"
+                  data-i18n="dev_portfolio"
+                >Portfolio →</a>
+                <a
+                  href="https://github.com/Andreanove/ytdown/releases"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-link"
+                  data-i18n="dev_releases"
+                >GitHub Releases →</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <div class="footer-brand-row">
+          <span class="brand-tile is-sm" aria-hidden="true">
+            <img src="images/logo.png" alt="" width="18" height="18" />
+          </span>
+          <span>© 2026 <strong>Laurentius Dika Andreano Vega</strong> · MIT License</span>
+        </div>
+        <span class="footer-credits" data-i18n="footer_credits">
+          Powered by yt-dlp &amp; FFmpeg (downloaded separately on first run). Built &amp; tested on Windows 10/11.
+        </span>
+      </div>
+      <div class="footer-links">
+        <a href="https://andreanove.github.io/" target="_blank" rel="noopener noreferrer">Portfolio</a>
+        <a href="https://github.com/Andreanove/ytdown" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/Andreanove/ytdown/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a href="https://github.com/Andreanove/ytdown/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Smooth-Fade Lightbox Modal -->
+  <div id="lightbox" class="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="lightbox-inner">
+      <button id="lightboxClose" class="lightbox-close" type="button" aria-label="Close preview">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <img id="lightboxImg" src="" alt="" />
+      <div class="lightbox-meta">
+        <strong id="lightboxTitle">YTDown</strong>
+        <span id="lightboxCaption"></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

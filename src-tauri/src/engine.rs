@@ -36,7 +36,7 @@ pub fn apply_no_window_std(cmd: &mut std::process::Command) {
 
 pub fn bin_dir(app: &AppHandle) -> Result<PathBuf, String> {
     let dir = app_data_dir(app)?.join("bin");
-    fs::create_dir_all(&dir).map_err(|e| format!("Gagal membuat folder bin: {e}"))?;
+    fs::create_dir_all(&dir).map_err(|e| format!("Failed to create bin folder: {e}"))?;
     Ok(dir)
 }
 
@@ -138,23 +138,23 @@ async fn download_file_with_progress(
         .get(url)
         .send()
         .await
-        .map_err(|e| format!("Gagal mengunduh {label}: {e}"))?;
+        .map_err(|e| format!("Failed to download {label}: {e}"))?;
 
     if !resp.status().is_success() {
-        return Err(format!("Server mengembalikan status {} untuk {label}", resp.status()));
+        return Err(format!("Server returned status {} for {label}", resp.status()));
     }
 
     let total = resp.content_length();
     let tmp = dest.with_extension("download.tmp");
-    let mut file = File::create(&tmp).map_err(|e| format!("Gagal membuat file sementara: {e}"))?;
+    let mut file = File::create(&tmp).map_err(|e| format!("Failed to create temp file: {e}"))?;
     let mut stream = resp.bytes_stream();
     let mut downloaded: u64 = 0;
     let mut last_emitted: f32 = -1.0;
 
     while let Some(chunk) = stream.next().await {
-        let bytes = chunk.map_err(|e| format!("Koneksi terputus saat mengunduh {label}: {e}"))?;
+        let bytes = chunk.map_err(|e| format!("Connection interrupted while downloading {label}: {e}"))?;
         file.write_all(&bytes)
-            .map_err(|e| format!("Gagal menulis {label}: {e}"))?;
+            .map_err(|e| format!("Failed to write {label}: {e}"))?;
         downloaded += bytes.len() as u64;
 
         let pct = match total {
@@ -167,34 +167,34 @@ async fn download_file_with_progress(
             let msg = match total {
                 Some(t) if t > 0 => {
                     let total_mb = t as f64 / (1024.0 * 1024.0);
-                    format!("Mengunduh {label} ({mb:.1} / {total_mb:.1} MB)...")
+                    format!("Downloading {label} ({mb:.1} / {total_mb:.1} MB)...")
                 }
-                _ => format!("Mengunduh {label} ({mb:.1} MB)..."),
+                _ => format!("Downloading {label} ({mb:.1} MB)..."),
             };
             emit_setup(app, &msg, pct.min(99.0), false, None);
         }
     }
 
-    file.flush().map_err(|e| format!("Gagal flush {label}: {e}"))?;
+    file.flush().map_err(|e| format!("Failed to flush {label}: {e}"))?;
     drop(file);
 
     if dest.exists() {
         let _ = fs::remove_file(dest);
     }
-    fs::rename(&tmp, dest).map_err(|e| format!("Gagal memindahkan {label}: {e}"))?;
+    fs::rename(&tmp, dest).map_err(|e| format!("Failed to move {label}: {e}"))?;
     Ok(())
 }
 
 fn extract_ffmpeg_binaries(zip_path: &Path, target_bin_dir: &Path) -> Result<(), String> {
-    let file = File::open(zip_path).map_err(|e| format!("Gagal membuka arsip ffmpeg: {e}"))?;
+    let file = File::open(zip_path).map_err(|e| format!("Failed to open ffmpeg archive: {e}"))?;
     let mut archive =
-        zip::ZipArchive::new(file).map_err(|e| format!("Arsip ffmpeg tidak valid: {e}"))?;
+        zip::ZipArchive::new(file).map_err(|e| format!("Invalid ffmpeg archive: {e}"))?;
 
     let mut found_ffmpeg = false;
     for i in 0..archive.len() {
         let mut entry = archive
             .by_index(i)
-            .map_err(|e| format!("Gagal membaca entri zip ffmpeg: {e}"))?;
+            .map_err(|e| format!("Failed to read ffmpeg zip entry: {e}"))?;
         if entry.is_dir() {
             continue;
         }
@@ -210,28 +210,28 @@ fn extract_ffmpeg_binaries(zip_path: &Path, target_bin_dir: &Path) -> Result<(),
             let out_path = target_bin_dir.join(file_name);
             let tmp_path = out_path.with_extension("extract.tmp");
             let mut out_file =
-                File::create(&tmp_path).map_err(|e| format!("Gagal membuat {file_name}: {e}"))?;
+                File::create(&tmp_path).map_err(|e| format!("Failed to create {file_name}: {e}"))?;
             let mut buf = [0u8; 65536];
             loop {
                 let n = entry
                     .read(&mut buf)
-                    .map_err(|e| format!("Gagal mengekstrak {file_name}: {e}"))?;
+                    .map_err(|e| format!("Failed to extract {file_name}: {e}"))?;
                 if n == 0 {
                     break;
                 }
                 out_file
                     .write_all(&buf[..n])
-                    .map_err(|e| format!("Gagal menulis {file_name}: {e}"))?;
+                    .map_err(|e| format!("Failed to write {file_name}: {e}"))?;
             }
             out_file
                 .flush()
-                .map_err(|e| format!("Gagal flush {file_name}: {e}"))?;
+                .map_err(|e| format!("Failed to flush {file_name}: {e}"))?;
             drop(out_file);
             if out_path.exists() {
                 let _ = fs::remove_file(&out_path);
             }
             fs::rename(&tmp_path, &out_path)
-                .map_err(|e| format!("Gagal menyimpan {file_name}: {e}"))?;
+                .map_err(|e| format!("Failed to save {file_name}: {e}"))?;
             if file_name.eq_ignore_ascii_case("ffmpeg.exe") {
                 found_ffmpeg = true;
             }
@@ -239,7 +239,7 @@ fn extract_ffmpeg_binaries(zip_path: &Path, target_bin_dir: &Path) -> Result<(),
     }
 
     if !found_ffmpeg {
-        return Err("ffmpeg.exe tidak ditemukan di dalam arsip.".to_string());
+        return Err("ffmpeg.exe was not found in the archive.".to_string());
     }
     Ok(())
 }
@@ -325,13 +325,13 @@ pub async fn setup_engines(app: AppHandle, force_reinstall: Option<bool>) -> Res
         .user_agent("YTDown/0.1")
         .build()
         .map_err(|e| {
-            let msg = format!("Gagal menyiapkan HTTP client: {e}");
-            emit_setup(&app, "Gagal menyiapkan unduhan", 0.0, false, Some(msg.clone()));
+            let msg = format!("Failed to prepare HTTP client: {e}");
+            emit_setup(&app, "Failed to start download", 0.0, false, Some(msg.clone()));
             msg
         })?;
 
     if force || (!ytdlp_dest.is_file() && resolve_ytdlp_path(&app).is_none()) {
-        emit_setup(&app, "Mengunduh yt-dlp.exe...", 2.0, false, None);
+        emit_setup(&app, "Downloading yt-dlp.exe...", 2.0, false, None);
         if let Err(e) = download_file_with_progress(
             &client,
             YTDLP_DOWNLOAD_URL,
@@ -343,13 +343,13 @@ pub async fn setup_engines(app: AppHandle, force_reinstall: Option<bool>) -> Res
         )
         .await
         {
-            emit_setup(&app, "Gagal mengunduh yt-dlp.exe", 0.0, false, Some(e.clone()));
+            emit_setup(&app, "Failed to download yt-dlp.exe", 0.0, false, Some(e.clone()));
             return Err(e);
         }
     }
 
     if force || (!ffmpeg_dest.is_file() && resolve_ffmpeg_path(&app).is_none()) {
-        emit_setup(&app, "Mengunduh ffmpeg.exe...", 28.0, false, None);
+        emit_setup(&app, "Downloading ffmpeg.exe...", 28.0, false, None);
         let zip_path = dir.join("ffmpeg_bundle.zip");
 
         let dl_res = download_file_with_progress(
@@ -381,27 +381,27 @@ pub async fn setup_engines(app: AppHandle, force_reinstall: Option<bool>) -> Res
 
         if let Err(e) = dl_res {
             let _ = fs::remove_file(&zip_path);
-            emit_setup(&app, "Gagal mengunduh ffmpeg.exe", 28.0, false, Some(e.clone()));
+            emit_setup(&app, "Failed to download ffmpeg.exe", 28.0, false, Some(e.clone()));
             return Err(e);
         }
 
-        emit_setup(&app, "Mengekstrak ffmpeg.exe...", 90.0, false, None);
+        emit_setup(&app, "Extracting ffmpeg.exe...", 90.0, false, None);
         let extract_res = tokio::task::spawn_blocking({
             let zip_clone = zip_path.clone();
             let dir_clone = dir.clone();
             move || extract_ffmpeg_binaries(&zip_clone, &dir_clone)
         })
         .await
-        .map_err(|e| format!("Thread ekstrak gagal: {e}"))?;
+        .map_err(|e| format!("Extraction thread failed: {e}"))?;
 
         let _ = fs::remove_file(&zip_path);
         if let Err(e) = extract_res {
-            emit_setup(&app, "Gagal mengekstrak ffmpeg.exe", 90.0, false, Some(e.clone()));
+            emit_setup(&app, "Failed to extract ffmpeg.exe", 90.0, false, Some(e.clone()));
             return Err(e);
         }
     }
 
-    emit_setup(&app, "Engine siap digunakan", 100.0, true, None);
+    emit_setup(&app, "Engines ready", 100.0, true, None);
     get_engine_status(app).await
 }
 
@@ -412,7 +412,7 @@ pub async fn update_ytdlp(app: AppHandle) -> Result<EngineStatus, String> {
     let client = reqwest::Client::builder()
         .user_agent("YTDown/0.1")
         .build()
-        .map_err(|e| format!("Gagal membuat HTTP client: {e}"))?;
+        .map_err(|e| format!("Failed to create HTTP client: {e}"))?;
 
     download_file_with_progress(
         &client,
@@ -425,6 +425,6 @@ pub async fn update_ytdlp(app: AppHandle) -> Result<EngineStatus, String> {
     )
     .await?;
 
-    emit_setup(&app, "yt-dlp berhasil diperbarui", 100.0, true, None);
+    emit_setup(&app, "yt-dlp updated successfully", 100.0, true, None);
     get_engine_status(app).await
 }

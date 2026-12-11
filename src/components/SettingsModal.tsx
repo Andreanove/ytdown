@@ -108,12 +108,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const engineOk = Boolean(engineStatus?.ytdlp_ready && engineStatus?.ffmpeg_ready);
   const engineSummary = engineStatus
-    ? `yt-dlp ${engineStatus.ytdlp_version || "belum terpasang"}${
+    ? `yt-dlp ${engineStatus.ytdlp_version || "not installed"}${
         engineStatus.update_available && engineStatus.ytdlp_latest_version
-          ? ` (update ${engineStatus.ytdlp_latest_version} tersedia)`
+          ? ` (update ${engineStatus.ytdlp_latest_version} available)`
           : ""
-      } · ffmpeg ${engineStatus.ffmpeg_version || "belum terpasang"}`
-    : "Memeriksa status engine...";
+      } · ffmpeg ${engineStatus.ffmpeg_version || "not installed"}`
+    : "Checking engine status...";
 
   return (
     <div
@@ -127,11 +127,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     >
       <div className="modal-card">
         <div className="modal-header">
-          <h3 id="settingsTitle">Pengaturan</h3>
+          <h3 id="settingsTitle">Settings</h3>
           <button
             type="button"
             className="icon-btn"
-            aria-label="Tutup Pengaturan"
+            aria-label="Close Settings"
             onClick={onClose}
           >
             <X size={15} strokeWidth={1.8} />
@@ -141,12 +141,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         <div className="modal-body">
           {/* General */}
           <div className="settings-section">
-            <div className="settings-section-title">Umum</div>
+            <div className="settings-section-title">General</div>
             <div className="settings-inset-group">
               <div className="settings-row">
                 <div className="settings-label">
-                  <strong>Folder Utama</strong>
-                  <span>Tujuan default kategori</span>
+                  <strong>Main Folder</strong>
+                  <span>Default category destination</span>
                 </div>
                 <div className="settings-inline">
                   <input
@@ -158,7 +158,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     }
                   />
                   <button type="button" className="quiet-btn" onClick={handleBrowseRoot}>
-                    Pilih
+                    Choose
                   </button>
                 </div>
               </div>
@@ -166,7 +166,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <div className="settings-row">
                 <div className="settings-label">
                   <strong>Global Hotkey</strong>
-                  <span>Buka cepat &amp; baca clipboard</span>
+                  <span>Quick open &amp; read clipboard</span>
                 </div>
                 <select
                   className="select-input settings-select"
@@ -181,14 +181,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               <div className="settings-row">
                 <div className="settings-label">
-                  <strong>Mulai otomatis di Tray</strong>
-                  <span>Jalankan senyap di System Tray saat Windows menyala</span>
+                  <strong>Start automatically in Tray</strong>
+                  <span>Run silently in System Tray at Windows startup</span>
                 </div>
                 <button
                   type="button"
                   role="switch"
                   aria-checked={autostart}
-                  aria-label="Mulai otomatis di Tray"
+                  aria-label="Start automatically in Tray"
                   disabled={autostartBusy}
                   className={`apple-switch${autostart ? " is-on" : ""}`}
                   onClick={() => onToggleAutostart(!autostart)}
@@ -199,8 +199,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               <div className="settings-row">
                 <div className="settings-label">
-                  <strong>Tampilan</strong>
-                  <span>Dark atau Light</span>
+                  <strong>Appearance</strong>
+                  <span>Dark or Light</span>
                 </div>
                 <div className="segmented settings-seg">
                   <button
@@ -224,7 +224,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {/* Categories */}
           <div className="settings-section">
-            <div className="settings-section-title">Kategori &amp; Preset</div>
+            <div className="settings-section-title">Categories &amp; Presets</div>
             <div className="settings-inset-group">
               {settings.categories.map((cat) => (
                 <div key={cat.id} className="settings-row">
@@ -246,7 +246,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       <button
                         type="button"
                         className="lib-icon-btn is-danger"
-                        title="Hapus kategori"
+                        title="Delete category"
                         onClick={() => handleDeleteCategory(cat.id)}
                       >
                         <X size={14} strokeWidth={1.8} />
@@ -262,7 +262,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 ref={newCatInputRef}
                 type="text"
                 className="text-input settings-input"
-                placeholder="Nama kategori baru..."
+                placeholder="New category name..."
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 required
@@ -288,7 +288,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 ))}
               </select>
               <button type="submit" className="quiet-btn is-strong">
-                Tambah
+                Add
               </button>
             </form>
           </div>
@@ -312,10 +312,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     disabled={updatingYtdlp}
                     onClick={onUpdateYtdlp}
                   >
-                    {updatingYtdlp ? "Mengupdate..." : "Update yt-dlp"}
+                    {updatingYtdlp ? "Updating..." : "Update yt-dlp"}
                   </button>
                   <button type="button" className="quiet-btn" onClick={onReinstallEngines}>
-                    Setup Ulang
+                    Reinstall Engines
                   </button>
                 </div>
               </div>
