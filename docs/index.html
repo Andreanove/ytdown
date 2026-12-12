@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>YTDown — Fast, Ad-Free YouTube Downloader for Windows</title>
   <meta name="description" content="A lightweight Windows YouTube downloader built with Tauri v2 and Rust. Zero ads, automatic category folders, and frame-accurate clipping for meme &amp; video creators." />
+  <meta property="og:title" content="YTDown — Fast, Ad-Free YouTube Downloader for Windows" />
+  <meta property="og:description" content="Zero ads, automatic category folders, and frame-accurate clipping for meme &amp; video creators." />
+  <meta property="og:image" content="media/promo-poster.jpg" />
 
   <link rel="icon" type="image/png" href="images/logo.png" />
   <link rel="apple-touch-icon" href="images/logo.png" />
@@ -19,8 +22,8 @@
   <script>
     (function () {
       var p = new URLSearchParams(window.location.search);
-      var t = p.get("theme") || localStorage.getItem("ytdown_theme") || "dark";
-      document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark");
+      var t = p.get("theme") || localStorage.getItem("ytdown_theme_v2") || "light";
+      document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
     })();
   </script>
 </head>
@@ -65,7 +68,7 @@
           <svg id="themeIconMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
           </svg>
-          <span id="themeLabel" class="theme-label">Dark</span>
+          <span id="themeLabel" class="theme-label">Light</span>
         </button>
 
         <a
@@ -92,9 +95,86 @@
   </header>
 
   <main id="top">
-    <!-- Centered Keynote Hero -->
-    <section class="hero">
+    <!-- Video-First Keynote Hero -->
+    <section id="promo" class="hero">
       <div class="container hero-inner">
+        <!-- Top-Most Featured Promo Video Stage -->
+        <div class="hero-promo-wrap">
+          <div class="promo-stage" id="promoStage">
+            <video
+              id="heroPromoVideo"
+              class="promo-video"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              poster="media/promo-poster.jpg"
+              width="1920"
+              height="1080"
+            >
+              <source src="media/ytdown-promo.mp4" type="video/mp4" />
+            </video>
+
+            <div class="promo-badge" aria-hidden="true">
+              <span class="promo-badge-dot"></span>
+              <span data-i18n="promo_badge">Official Promo · 0:24</span>
+            </div>
+
+            <div class="promo-controls">
+              <button
+                type="button"
+                id="promoSoundBtn"
+                class="promo-pill promo-pill--primary"
+                aria-pressed="false"
+              >
+                <svg id="promoIconMuted" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                  <line x1="22" y1="9" x2="16" y2="15"/>
+                  <line x1="16" y1="9" x2="22" y2="15"/>
+                </svg>
+                <svg id="promoIconSound" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                </svg>
+                <span id="promoSoundLabel" data-i18n="promo_unmute">Watch with Sound</span>
+              </button>
+
+              <button
+                type="button"
+                id="promoPlayBtn"
+                class="promo-icon-btn"
+                aria-label="Pause or play promo video"
+                title="Play / Pause"
+              >
+                <svg id="promoIconPause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="6" y="4" width="4" height="16" rx="1"/>
+                  <rect x="14" y="4" width="4" height="16" rx="1"/>
+                </svg>
+                <svg id="promoIconPlay" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+                  <polygon points="6 4 20 12 6 20 6 4"/>
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                id="promoExpandBtn"
+                class="promo-icon-btn"
+                aria-label="Open promo video in theater mode"
+                title="Theater Mode"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 3 21 3 21 9"/>
+                  <polyline points="9 21 3 21 3 15"/>
+                  <line x1="21" y1="3" x2="14" y2="10"/>
+                  <line x1="3" y1="21" x2="10" y2="14"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div class="eyebrow">
           <span class="eyebrow-dot" aria-hidden="true"></span>
           <span data-i18n="hero_eyebrow">Windows 10/11 · 100% Ad-Free · Open Source</span>
@@ -136,27 +216,6 @@
         <p class="platform-note" data-i18n="hero_platform_note">
           Currently built &amp; tested for Windows 10/11 (64-bit) only · Direct setup installer · Free &amp; Open Source (MIT)
         </p>
-
-        <!-- Stacked Cross-Fading Hero Showcase -->
-        <div class="hero-visual">
-          <button type="button" class="hero-media-stack" id="heroZoomBtn" aria-label="Inspect YTDown application screenshot">
-            <img
-              src="images/hero-download.png"
-              alt="YTDown Dark Mode"
-              class="hero-shot hero-shot--dark"
-              width="920"
-              height="700"
-            />
-            <img
-              src="images/feature-light-mode.png"
-              alt="YTDown Light Mode"
-              class="hero-shot hero-shot--light"
-              width="920"
-              height="700"
-            />
-            <span class="zoom-pill" data-i18n="click_zoom">Click to zoom</span>
-          </button>
-        </div>
       </div>
     </section>
 
@@ -443,13 +502,16 @@
     </div>
   </footer>
 
-  <!-- Smooth-Fade Lightbox Modal -->
+  <!-- Smooth-Fade Lightbox Modal (Images & Theater Video) -->
   <div id="lightbox" class="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
     <div class="lightbox-inner">
       <button id="lightboxClose" class="lightbox-close" type="button" aria-label="Close preview">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
       <img id="lightboxImg" src="" alt="" />
+      <video id="lightboxVideo" class="lightbox-video" controls playsinline preload="metadata" poster="media/promo-poster.jpg" hidden>
+        <source src="media/ytdown-promo.mp4" type="video/mp4" />
+      </video>
       <div class="lightbox-meta">
         <strong id="lightboxTitle">YTDown</strong>
         <span id="lightboxCaption"></span>

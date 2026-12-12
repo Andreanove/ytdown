@@ -10,8 +10,13 @@ A lightweight, fast-opening Windows desktop YouTube downloader built with **Taur
 
 **Website & Direct Download:** [andreanove.github.io/ytdown](https://andreanove.github.io/ytdown/) *(Windows 10/11)*
 
+<!-- PROMO VIDEO: Replace the <p>...</p> block below with the bare https://github.com/user-attachments/assets/... URL after uploading docs/media/ytdown-promo.mp4 on GitHub -->
 <p align="center">
-  <img src="docs/images/hero-download.png" alt="YTDown Main Download Window" width="760" />
+  <a href="https://andreanove.github.io/ytdown/#promo">
+    <img src="docs/media/promo-poster.jpg" alt="YTDown Official Promo Video (0:24)" width="820" />
+  </a>
+  <br />
+  <sub><b>▶ Watch Official Promo (0:24)</b> — <a href="https://andreanove.github.io/ytdown/#promo">Open interactive preview on website</a></sub>
 </p>
 
 ---

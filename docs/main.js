@@ -18,6 +18,12 @@
       theme_dark: "Dark",
       theme_light: "Light",
 
+      promo_badge: "Official Promo · 0:24",
+      promo_unmute: "Watch with Sound",
+      promo_mute: "Mute",
+      promo_theater_title: "YTDown — Official Promo",
+      promo_theater_caption: "Lightweight Windows YouTube downloader & frame-accurate clipper",
+
       hero_eyebrow: "Windows 10/11 · 100% Ad-Free · Open Source",
       hero_title_html:
         'Download YouTube clips.<br /><span class="title-muted">Zero ads, zero messy folders.</span>',
@@ -126,6 +132,12 @@
       theme_dark: "Dark",
       theme_light: "Light",
 
+      promo_badge: "Promo Resmi · 0:24",
+      promo_unmute: "Putar dengan Suara",
+      promo_mute: "Bisukan",
+      promo_theater_title: "YTDown — Promo Resmi",
+      promo_theater_caption: "Downloader & pemotong klip YouTube ringan untuk Windows",
+
       hero_eyebrow: "Windows 10/11 · 100% Tanpa Iklan · Open Source",
       hero_title_html:
         'Download klip YouTube.<br /><span class="title-muted">Tanpa iklan, tanpa folder berantakan.</span>',
@@ -229,21 +241,59 @@
   const urlLang = params.get("lang");
   const urlTheme = params.get("theme");
   let currentLang = urlLang && TRANSLATIONS[urlLang] ? urlLang : (localStorage.getItem("ytdown_lang") || "en");
-  let currentTheme = urlTheme === "light" || urlTheme === "dark" ? urlTheme : (localStorage.getItem("ytdown_theme") || "dark");
+  let currentTheme = urlTheme === "light" || urlTheme === "dark" ? urlTheme : (localStorage.getItem("ytdown_theme_v2") || "light");
   let activeFeature = "clip";
+  let hasUnmutedOnce = false;
+  let wasHeroPlayingBeforeLightbox = false;
 
   const themeIconSun = document.getElementById("themeIconSun");
   const themeIconMoon = document.getElementById("themeIconMoon");
   const themeLabel = document.getElementById("themeLabel");
   const lightbox = document.getElementById("lightbox");
   const lightboxImg = document.getElementById("lightboxImg");
+  const lightboxVideo = document.getElementById("lightboxVideo");
   const lightboxTitle = document.getElementById("lightboxTitle");
   const lightboxCaption = document.getElementById("lightboxCaption");
 
-  function applyTheme(theme) {
-    currentTheme = theme === "light" ? "light" : "dark";
+  const heroPromoVideo = document.getElementById("heroPromoVideo");
+  const promoSoundBtn = document.getElementById("promoSoundBtn");
+  const promoSoundLabel = document.getElementById("promoSoundLabel");
+  const promoIconMuted = document.getElementById("promoIconMuted");
+  const promoIconSound = document.getElementById("promoIconSound");
+  const promoPlayBtn = document.getElementById("promoPlayBtn");
+  const promoIconPause = document.getElementById("promoIconPause");
+  const promoIconPlay = document.getElementById("promoIconPlay");
+  const promoExpandBtn = document.getElementById("promoExpandBtn");
+
+  function syncPromoUI() {
+    if (!heroPromoVideo) return;
+    const dict = TRANSLATIONS[currentLang];
+    const isMuted = heroPromoVideo.muted;
+    const isPaused = heroPromoVideo.paused;
+
+    if (promoIconMuted && promoIconSound) {
+      promoIconMuted.hidden = !isMuted;
+      promoIconSound.hidden = isMuted;
+    }
+    if (promoSoundLabel) {
+      promoSoundLabel.textContent = isMuted ? dict.promo_unmute : dict.promo_mute;
+    }
+    if (promoSoundBtn) {
+      promoSoundBtn.setAttribute("aria-pressed", String(!isMuted));
+      promoSoundBtn.classList.toggle("is-unmuted", !isMuted);
+    }
+    if (promoIconPause && promoIconPlay) {
+      promoIconPause.hidden = isPaused;
+      promoIconPlay.hidden = !isPaused;
+    }
+  }
+
+  function applyTheme(theme, persist = false) {
+    currentTheme = theme === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", currentTheme);
-    localStorage.setItem("ytdown_theme", currentTheme);
+    if (persist) {
+      localStorage.setItem("ytdown_theme_v2", currentTheme);
+    }
 
     themeIconSun.hidden = currentTheme !== "dark";
     themeIconMoon.hidden = currentTheme === "dark";
@@ -271,6 +321,7 @@
     });
 
     themeLabel.textContent = currentTheme === "dark" ? dict.theme_dark : dict.theme_light;
+    syncPromoUI();
   }
 
   function applyFeature(featureKey) {
@@ -292,6 +343,11 @@
   }
 
   function openLightbox(src, title, caption) {
+    if (lightboxVideo) {
+      lightboxVideo.pause();
+      lightboxVideo.hidden = true;
+    }
+    lightboxImg.hidden = false;
     lightboxImg.src = src;
     lightboxImg.alt = title || "YTDown";
     lightboxTitle.textContent = title || "YTDown";
@@ -300,7 +356,34 @@
     lightbox.setAttribute("aria-hidden", "false");
   }
 
+  function openVideoLightbox() {
+    if (!lightboxVideo) return;
+    const dict = TRANSLATIONS[currentLang];
+    if (heroPromoVideo) {
+      wasHeroPlayingBeforeLightbox = !heroPromoVideo.paused;
+      heroPromoVideo.pause();
+      syncPromoUI();
+    }
+    lightboxImg.hidden = true;
+    lightboxVideo.hidden = false;
+    lightboxVideo.currentTime = 0;
+    lightboxVideo.muted = false;
+    lightboxTitle.textContent = dict.promo_theater_title;
+    lightboxCaption.textContent = dict.promo_theater_caption;
+    lightbox.classList.add("is-open");
+    lightbox.setAttribute("aria-hidden", "false");
+    lightboxVideo.play().catch(() => {});
+  }
+
   function closeLightbox() {
+    if (lightboxVideo && !lightboxVideo.hidden) {
+      lightboxVideo.pause();
+      lightboxVideo.hidden = true;
+      if (heroPromoVideo && wasHeroPlayingBeforeLightbox && !REDUCED_MOTION) {
+        heroPromoVideo.play().catch(() => {});
+        syncPromoUI();
+      }
+    }
     lightbox.classList.remove("is-open");
     lightbox.setAttribute("aria-hidden", "true");
   }
@@ -338,17 +421,65 @@
   });
 
   document.getElementById("themeToggleBtn").addEventListener("click", () => {
-    applyTheme(currentTheme === "dark" ? "light" : "dark");
+    applyTheme(currentTheme === "dark" ? "light" : "dark", true);
   });
 
   document.querySelectorAll(".ftab-btn").forEach((btn) => {
     btn.addEventListener("click", () => applyFeature(btn.dataset.feature));
   });
 
-  document.getElementById("heroZoomBtn").addEventListener("click", () => {
-    const src = currentTheme === "light" ? "images/feature-light-mode.png" : "images/hero-download.png";
-    openLightbox(src, "YTDown Desktop", TRANSLATIONS[currentLang].hero_sub);
-  });
+  // Hero Promo Video Controls
+  if (heroPromoVideo) {
+    if (REDUCED_MOTION) {
+      heroPromoVideo.removeAttribute("autoplay");
+      heroPromoVideo.pause();
+    }
+
+    heroPromoVideo.addEventListener("play", syncPromoUI);
+    heroPromoVideo.addEventListener("pause", syncPromoUI);
+    heroPromoVideo.addEventListener("volumechange", syncPromoUI);
+
+    heroPromoVideo.addEventListener("click", () => {
+      if (heroPromoVideo.paused) {
+        heroPromoVideo.play().catch(() => {});
+      } else {
+        heroPromoVideo.pause();
+      }
+    });
+
+    if (promoSoundBtn) {
+      promoSoundBtn.addEventListener("click", () => {
+        if (heroPromoVideo.muted) {
+          heroPromoVideo.muted = false;
+          if (!hasUnmutedOnce) {
+            heroPromoVideo.currentTime = 0;
+            hasUnmutedOnce = true;
+          }
+          heroPromoVideo.play().catch(() => {});
+        } else {
+          heroPromoVideo.muted = true;
+        }
+        syncPromoUI();
+      });
+    }
+
+    if (promoPlayBtn) {
+      promoPlayBtn.addEventListener("click", () => {
+        if (heroPromoVideo.paused) {
+          heroPromoVideo.play().catch(() => {});
+        } else {
+          heroPromoVideo.pause();
+        }
+        syncPromoUI();
+      });
+    }
+
+    if (promoExpandBtn) {
+      promoExpandBtn.addEventListener("click", openVideoLightbox);
+    }
+
+    syncPromoUI();
+  }
 
   document.getElementById("featureZoomBtn").addEventListener("click", () => {
     const activeImg = document.querySelector(".fade-shot.is-active");
