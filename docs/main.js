@@ -18,8 +18,7 @@
       theme_dark: "Dark",
       theme_light: "Light",
 
-      promo_badge: "Official Promo · 0:24",
-      promo_unmute: "Watch with Sound",
+      promo_unmute: "Enable Sound",
       promo_mute: "Mute",
       promo_theater_title: "YTDown — Official Promo",
       promo_theater_caption: "Lightweight Windows YouTube downloader & frame-accurate clipper",
@@ -132,8 +131,7 @@
       theme_dark: "Dark",
       theme_light: "Light",
 
-      promo_badge: "Promo Resmi · 0:24",
-      promo_unmute: "Putar dengan Suara",
+      promo_unmute: "Nyalakan Suara",
       promo_mute: "Bisukan",
       promo_theater_title: "YTDown — Promo Resmi",
       promo_theater_caption: "Downloader & pemotong klip YouTube ringan untuk Windows",
@@ -243,7 +241,11 @@
   let currentLang = urlLang && TRANSLATIONS[urlLang] ? urlLang : (localStorage.getItem("ytdown_lang") || "en");
   let currentTheme = urlTheme === "light" || urlTheme === "dark" ? urlTheme : (localStorage.getItem("ytdown_theme_v2") || "light");
   let activeFeature = "clip";
-  let hasUnmutedOnce = false;
+  let userManuallyPaused = false;
+  let userManuallyMuted = false;
+  let awaitingGestureUnmute = false;
+  let pausedByScroll = false;
+  let isScrubbing = false;
   let wasHeroPlayingBeforeLightbox = false;
 
   const themeIconSun = document.getElementById("themeIconSun");
@@ -255,6 +257,8 @@
   const lightboxTitle = document.getElementById("lightboxTitle");
   const lightboxCaption = document.getElementById("lightboxCaption");
 
+  const promoStage = document.getElementById("promoStage");
+  const promoDock = document.getElementById("promoDock");
   const heroPromoVideo = document.getElementById("heroPromoVideo");
   const promoSoundBtn = document.getElementById("promoSoundBtn");
   const promoSoundLabel = document.getElementById("promoSoundLabel");
@@ -264,6 +268,16 @@
   const promoIconPause = document.getElementById("promoIconPause");
   const promoIconPlay = document.getElementById("promoIconPlay");
   const promoExpandBtn = document.getElementById("promoExpandBtn");
+  const promoScrub = document.getElementById("promoScrub");
+  const promoTime = document.getElementById("promoTime");
+
+  function formatTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return "0:00";
+    const total = Math.floor(sec);
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return `${m}:${String(s).padStart(2, "0")}`;
+  }
 
   function syncPromoUI() {
     if (!heroPromoVideo) return;
@@ -280,11 +294,31 @@
     }
     if (promoSoundBtn) {
       promoSoundBtn.setAttribute("aria-pressed", String(!isMuted));
-      promoSoundBtn.classList.toggle("is-unmuted", !isMuted);
+      promoSoundBtn.classList.toggle("is-needs-sound", isMuted);
     }
     if (promoIconPause && promoIconPlay) {
       promoIconPause.hidden = isPaused;
       promoIconPlay.hidden = !isPaused;
+    }
+    if (promoStage) {
+      promoStage.classList.toggle("is-playing", !isPaused);
+      promoStage.classList.toggle("is-unmuted", !isMuted);
+    }
+  }
+
+  function syncPromoProgress() {
+    if (!heroPromoVideo || isScrubbing) return;
+    const duration = heroPromoVideo.duration;
+    const current = heroPromoVideo.currentTime || 0;
+    if (Number.isFinite(duration) && duration > 0) {
+      const ratio = Math.min(1, Math.max(0, current / duration));
+      if (promoScrub) {
+        promoScrub.value = String(Math.round(ratio * 1000));
+        promoScrub.style.setProperty("--progress", `${(ratio * 100).toFixed(2)}%`);
+      }
+      if (promoTime) {
+        promoTime.textContent = `${formatTime(current)} / ${formatTime(duration)}`;
+      }
     }
   }
 
@@ -361,12 +395,17 @@
     const dict = TRANSLATIONS[currentLang];
     if (heroPromoVideo) {
       wasHeroPlayingBeforeLightbox = !heroPromoVideo.paused;
+      const startAt = Number.isFinite(heroPromoVideo.duration) && heroPromoVideo.currentTime < heroPromoVideo.duration - 0.5
+        ? heroPromoVideo.currentTime
+        : 0;
+      lightboxVideo.currentTime = startAt;
       heroPromoVideo.pause();
       syncPromoUI();
+    } else {
+      lightboxVideo.currentTime = 0;
     }
     lightboxImg.hidden = true;
     lightboxVideo.hidden = false;
-    lightboxVideo.currentTime = 0;
     lightboxVideo.muted = false;
     lightboxTitle.textContent = dict.promo_theater_title;
     lightboxCaption.textContent = dict.promo_theater_caption;
@@ -377,10 +416,17 @@
 
   function closeLightbox() {
     if (lightboxVideo && !lightboxVideo.hidden) {
+      const resumeAt = lightboxVideo.currentTime;
       lightboxVideo.pause();
       lightboxVideo.hidden = true;
-      if (heroPromoVideo && wasHeroPlayingBeforeLightbox && !REDUCED_MOTION) {
-        heroPromoVideo.play().catch(() => {});
+      if (heroPromoVideo) {
+        if (Number.isFinite(resumeAt)) {
+          heroPromoVideo.currentTime = resumeAt;
+          syncPromoProgress();
+        }
+        if (wasHeroPlayingBeforeLightbox && !userManuallyPaused && !pausedByScroll && !REDUCED_MOTION) {
+          heroPromoVideo.play().catch(() => {});
+        }
         syncPromoUI();
       }
     }
@@ -428,35 +474,89 @@
     btn.addEventListener("click", () => applyFeature(btn.dataset.feature));
   });
 
-  // Hero Promo Video Controls
+  // Hero Promo Video Controls (Smart Autoplay + Auto-Unmute + Scrubber + Scroll Pause)
   if (heroPromoVideo) {
-    if (REDUCED_MOTION) {
-      heroPromoVideo.removeAttribute("autoplay");
-      heroPromoVideo.pause();
-    }
-
     heroPromoVideo.addEventListener("play", syncPromoUI);
     heroPromoVideo.addEventListener("pause", syncPromoUI);
     heroPromoVideo.addEventListener("volumechange", syncPromoUI);
+    heroPromoVideo.addEventListener("timeupdate", syncPromoProgress);
+    heroPromoVideo.addEventListener("loadedmetadata", syncPromoProgress);
+
+    function detachGestureUnlock() {
+      window.removeEventListener("pointerdown", unlockOnFirstGesture, true);
+      window.removeEventListener("keydown", unlockOnFirstGesture, true);
+    }
+
+    function unlockOnFirstGesture(e) {
+      detachGestureUnlock();
+      if (promoDock && promoDock.contains(e.target)) {
+        return;
+      }
+      if (awaitingGestureUnmute && !userManuallyMuted && !userManuallyPaused && !pausedByScroll) {
+        awaitingGestureUnmute = false;
+        heroPromoVideo.muted = false;
+        heroPromoVideo.play().catch(() => {});
+        syncPromoUI();
+      }
+    }
+
+    async function attemptSmartAutoplay() {
+      if (REDUCED_MOTION) {
+        heroPromoVideo.muted = false;
+        heroPromoVideo.pause();
+        syncPromoUI();
+        return;
+      }
+
+      try {
+        heroPromoVideo.muted = false;
+        await heroPromoVideo.play();
+        awaitingGestureUnmute = false;
+        syncPromoUI();
+      } catch {
+        heroPromoVideo.muted = true;
+        awaitingGestureUnmute = true;
+        try {
+          await heroPromoVideo.play();
+        } catch {
+          // Poster remains visible if browser blocks all autoplay
+        }
+        window.addEventListener("pointerdown", unlockOnFirstGesture, true);
+        window.addEventListener("keydown", unlockOnFirstGesture, true);
+        syncPromoUI();
+      }
+    }
 
     heroPromoVideo.addEventListener("click", () => {
+      if (awaitingGestureUnmute && heroPromoVideo.muted) {
+        awaitingGestureUnmute = false;
+        userManuallyMuted = false;
+        detachGestureUnlock();
+        heroPromoVideo.muted = false;
+        heroPromoVideo.play().catch(() => {});
+        syncPromoUI();
+        return;
+      }
       if (heroPromoVideo.paused) {
+        userManuallyPaused = false;
         heroPromoVideo.play().catch(() => {});
       } else {
+        userManuallyPaused = true;
         heroPromoVideo.pause();
       }
+      syncPromoUI();
     });
 
     if (promoSoundBtn) {
       promoSoundBtn.addEventListener("click", () => {
+        awaitingGestureUnmute = false;
+        detachGestureUnlock();
         if (heroPromoVideo.muted) {
+          userManuallyMuted = false;
           heroPromoVideo.muted = false;
-          if (!hasUnmutedOnce) {
-            heroPromoVideo.currentTime = 0;
-            hasUnmutedOnce = true;
-          }
           heroPromoVideo.play().catch(() => {});
         } else {
+          userManuallyMuted = true;
           heroPromoVideo.muted = true;
         }
         syncPromoUI();
@@ -465,20 +565,81 @@
 
     if (promoPlayBtn) {
       promoPlayBtn.addEventListener("click", () => {
+        awaitingGestureUnmute = false;
+        detachGestureUnlock();
         if (heroPromoVideo.paused) {
+          userManuallyPaused = false;
+          if (!userManuallyMuted) heroPromoVideo.muted = false;
           heroPromoVideo.play().catch(() => {});
         } else {
+          userManuallyPaused = true;
           heroPromoVideo.pause();
         }
         syncPromoUI();
       });
     }
 
+    if (promoScrub) {
+      promoScrub.addEventListener("pointerdown", () => {
+        isScrubbing = true;
+      });
+      promoScrub.addEventListener("touchstart", () => {
+        isScrubbing = true;
+      }, { passive: true });
+      promoScrub.addEventListener("input", () => {
+        const duration = heroPromoVideo.duration;
+        const ratio = Number(promoScrub.value) / 1000;
+        promoScrub.style.setProperty("--progress", `${(ratio * 100).toFixed(2)}%`);
+        if (Number.isFinite(duration) && duration > 0) {
+          const target = ratio * duration;
+          heroPromoVideo.currentTime = target;
+          if (promoTime) {
+            promoTime.textContent = `${formatTime(target)} / ${formatTime(duration)}`;
+          }
+        }
+      });
+      const finishScrub = () => {
+        isScrubbing = false;
+      };
+      promoScrub.addEventListener("change", finishScrub);
+      promoScrub.addEventListener("pointerup", finishScrub);
+      promoScrub.addEventListener("touchend", finishScrub);
+    }
+
     if (promoExpandBtn) {
-      promoExpandBtn.addEventListener("click", openVideoLightbox);
+      promoExpandBtn.addEventListener("click", () => {
+        awaitingGestureUnmute = false;
+        detachGestureUnlock();
+        openVideoLightbox();
+      });
+    }
+
+    if (promoStage && "IntersectionObserver" in window) {
+      const promoVisibilityObs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) {
+              if (!heroPromoVideo.paused) {
+                pausedByScroll = true;
+                heroPromoVideo.pause();
+                syncPromoUI();
+              }
+            } else if (pausedByScroll) {
+              pausedByScroll = false;
+              if (!userManuallyPaused && !lightbox.classList.contains("is-open") && !REDUCED_MOTION) {
+                heroPromoVideo.play().catch(() => {});
+              }
+              syncPromoUI();
+            }
+          });
+        },
+        { threshold: 0.2 }
+      );
+      promoVisibilityObs.observe(promoStage);
     }
 
     syncPromoUI();
+    void attemptSmartAutoplay();
   }
 
   document.getElementById("featureZoomBtn").addEventListener("click", () => {
@@ -620,11 +781,31 @@
     requestAnimationFrame(tick);
   }
 
+  // Interactive Studio Dot-Grid Spotlight on Hero
+  function initHeroSpotlight() {
+    const heroEl = document.getElementById("promo");
+    if (!heroEl || REDUCED_MOTION) return;
+
+    heroEl.addEventListener("pointermove", (e) => {
+      const rect = heroEl.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      heroEl.style.setProperty("--hero-mx", `${x.toFixed(1)}px`);
+      heroEl.style.setProperty("--hero-my", `${y.toFixed(1)}px`);
+      heroEl.style.setProperty("--hero-spot-opacity", "1");
+    }, { passive: true });
+
+    heroEl.addEventListener("pointerleave", () => {
+      heroEl.style.setProperty("--hero-spot-opacity", "0.45");
+    }, { passive: true });
+  }
+
   // Init
   applyTheme(currentTheme);
   applyLanguage(currentLang);
   applyFeature(activeFeature);
   initScrollAndNav();
+  initHeroSpotlight();
   initAntigravityCanvas();
   void syncLatestRelease();
 })();

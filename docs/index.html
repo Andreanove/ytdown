@@ -97,84 +97,8 @@
   <main id="top">
     <!-- Video-First Keynote Hero -->
     <section id="promo" class="hero">
+      <div class="hero-grid-fx" aria-hidden="true"></div>
       <div class="container hero-inner">
-        <!-- Top-Most Featured Promo Video Stage -->
-        <div class="hero-promo-wrap">
-          <div class="promo-stage" id="promoStage">
-            <video
-              id="heroPromoVideo"
-              class="promo-video"
-              autoplay
-              muted
-              loop
-              playsinline
-              preload="metadata"
-              poster="media/promo-poster.jpg"
-              width="1920"
-              height="1080"
-            >
-              <source src="media/ytdown-promo.mp4" type="video/mp4" />
-            </video>
-
-            <div class="promo-badge" aria-hidden="true">
-              <span class="promo-badge-dot"></span>
-              <span data-i18n="promo_badge">Official Promo · 0:24</span>
-            </div>
-
-            <div class="promo-controls">
-              <button
-                type="button"
-                id="promoSoundBtn"
-                class="promo-pill promo-pill--primary"
-                aria-pressed="false"
-              >
-                <svg id="promoIconMuted" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                  <line x1="22" y1="9" x2="16" y2="15"/>
-                  <line x1="16" y1="9" x2="22" y2="15"/>
-                </svg>
-                <svg id="promoIconSound" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-                </svg>
-                <span id="promoSoundLabel" data-i18n="promo_unmute">Watch with Sound</span>
-              </button>
-
-              <button
-                type="button"
-                id="promoPlayBtn"
-                class="promo-icon-btn"
-                aria-label="Pause or play promo video"
-                title="Play / Pause"
-              >
-                <svg id="promoIconPause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <rect x="6" y="4" width="4" height="16" rx="1"/>
-                  <rect x="14" y="4" width="4" height="16" rx="1"/>
-                </svg>
-                <svg id="promoIconPlay" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
-                  <polygon points="6 4 20 12 6 20 6 4"/>
-                </svg>
-              </button>
-
-              <button
-                type="button"
-                id="promoExpandBtn"
-                class="promo-icon-btn"
-                aria-label="Open promo video in theater mode"
-                title="Theater Mode"
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="15 3 21 3 21 9"/>
-                  <polyline points="9 21 3 21 3 15"/>
-                  <line x1="21" y1="3" x2="14" y2="10"/>
-                  <line x1="3" y1="21" x2="10" y2="14"/>
-                </svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
         <div class="eyebrow">
           <span class="eyebrow-dot" aria-hidden="true"></span>
           <span data-i18n="hero_eyebrow">Windows 10/11 · 100% Ad-Free · Open Source</span>
@@ -188,6 +112,93 @@
         <p class="hero-sub" data-i18n="hero_sub">
           Built for meme creators and YouTube editors. Pick a category template, rename before saving, and grab the exact 5-second clip you need — cleanly organized in one window.
         </p>
+
+        <!-- Highlighted Promo Video Showcase -->
+        <div class="hero-promo-wrap">
+          <div class="promo-bezel">
+            <div class="promo-stage" id="promoStage">
+              <video
+                id="heroPromoVideo"
+                class="promo-video"
+                loop
+                playsinline
+                preload="auto"
+                poster="media/promo-poster.jpg"
+                width="1920"
+                height="1080"
+              >
+                <source src="media/ytdown-promo.mp4" type="video/mp4" />
+              </video>
+
+              <div class="promo-dock" id="promoDock">
+                <button
+                  type="button"
+                  id="promoPlayBtn"
+                  class="dock-icon-btn"
+                  aria-label="Pause or play promo video"
+                  title="Play / Pause"
+                >
+                  <svg id="promoIconPause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <rect x="6" y="4" width="4" height="16" rx="1"/>
+                    <rect x="14" y="4" width="4" height="16" rx="1"/>
+                  </svg>
+                  <svg id="promoIconPlay" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+                    <polygon points="6 4 20 12 6 20 6 4"/>
+                  </svg>
+                </button>
+
+                <div class="dock-scrub-wrap">
+                  <input
+                    type="range"
+                    id="promoScrub"
+                    class="dock-scrub"
+                    min="0"
+                    max="1000"
+                    value="0"
+                    step="1"
+                    aria-label="Seek promo video"
+                  />
+                </div>
+
+                <span id="promoTime" class="dock-time">0:00 / 0:24</span>
+
+                <button
+                  type="button"
+                  id="promoSoundBtn"
+                  class="dock-sound-btn"
+                  aria-pressed="false"
+                >
+                  <svg id="promoIconMuted" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <line x1="22" y1="9" x2="16" y2="15"/>
+                    <line x1="16" y1="9" x2="22" y2="15"/>
+                  </svg>
+                  <svg id="promoIconSound" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                  </svg>
+                  <span id="promoSoundLabel" data-i18n="promo_unmute">Enable Sound</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="promoExpandBtn"
+                  class="dock-icon-btn"
+                  aria-label="Open promo video in theater mode"
+                  title="Theater Mode"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 3 21 3 21 9"/>
+                    <polyline points="9 21 3 21 3 15"/>
+                    <line x1="21" y1="3" x2="14" y2="10"/>
+                    <line x1="3" y1="21" x2="10" y2="14"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <div class="hero-cta-row">
           <a
@@ -509,7 +520,7 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
       <img id="lightboxImg" src="" alt="" />
-      <video id="lightboxVideo" class="lightbox-video" controls playsinline preload="metadata" poster="media/promo-poster.jpg" hidden>
+      <video id="lightboxVideo" class="lightbox-video" controls loop playsinline preload="metadata" poster="media/promo-poster.jpg" hidden>
         <source src="media/ytdown-promo.mp4" type="video/mp4" />
       </video>
       <div class="lightbox-meta">
